@@ -46,6 +46,7 @@ struct GameView: View {
                 .padding(16)
             }
         }
+        .clipped()
         .foregroundStyle(.white)
         .tint(league.lightColor)
         .background(ink.ignoresSafeArea())

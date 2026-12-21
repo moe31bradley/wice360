@@ -124,6 +124,7 @@ struct ScoresView: View {
                     }
                 }
             }
+            .clipped()
             .foregroundStyle(ink)
             .background(paper.ignoresSafeArea(edges: .bottom))
             .background(ink.ignoresSafeArea())
@@ -470,6 +471,7 @@ struct FinalGameView: View {
                 .background(panel)
             }
         }
+        .clipped()
         .foregroundStyle(.white)
         .background(ink.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
