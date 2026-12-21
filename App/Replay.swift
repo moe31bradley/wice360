@@ -16,6 +16,8 @@ enum ScoreDay: String, CaseIterable {
     case saturday = "2026-12-05"
     case replay = "2026-12-09"
 
+    static let easternTimeZone = TimeZone(identifier: "America/New_York")!
+
     var storageName: String { self == .saturday ? "sportapi-dec5" : "sportapi-score" }
     var leagues: String { self == .saturday ? "pwhl,ncaa-women" : "ncaa-women" }
     var tabName: String { self == .saturday ? "SAT DEC 5" : "WED DEC 9" }
@@ -75,6 +77,26 @@ struct Game: Decodable, Identifiable {
     let away: Team
 
     subscript(side: Side) -> Team { side == .home ? home : away }
+
+    var easternStartTime: String? {
+        guard let date = (try? Date.ISO8601FormatStyle().parse(start))
+            ?? (try? Date.ISO8601FormatStyle(includingFractionalSeconds: true).parse(start)) else { return nil }
+        return Self.easternClock.string(from: date)
+    }
+
+    private static let easternClock: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = ScoreDay.easternTimeZone
+        formatter.dateFormat = "h:mm a 'ET'"
+        return formatter
+    }()
+
+    func hasLowerScore(_ side: Side) -> Bool {
+        let other = side == .home ? Side.away : .home
+        guard let score = self[side].score, let otherScore = self[other].score else { return false }
+        return score < otherScore
+    }
 
     var statusLabel: String {
         switch status {
