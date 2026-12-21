@@ -33,7 +33,7 @@ struct GameView: View {
                 LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
                     GameHero(game: replay.game, teams: teams, day: day,
                              status: finished ? "Final" : "Replay",
-                             clock: finished ? nil : "P\(Replay.period(at: seconds)) · \(Replay.remainingClock(at: seconds)) left") {
+                             clock: finished ? nil : Replay.periodClock(at: seconds)) {
                         replay.score($0, at: seconds)
                     }
                     Section {
@@ -174,7 +174,7 @@ struct GameView: View {
                         }
                     }
                     Spacer(minLength: 4)
-                    Text("P\(event.period) · \(Replay.remainingClock(at: event.seconds)) left")
+                    Text(Replay.periodClock(at: event.seconds))
                         .font(.caption2.monospacedDigit().weight(.bold)).foregroundStyle(.white.opacity(0.75))
                 }
                 .padding(12)
