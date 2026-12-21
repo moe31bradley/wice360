@@ -217,12 +217,9 @@ struct ScoresView: View {
     }
 
     private func ticker(_ snapshot: SportAPI.Scores) -> some View {
-        let games = filter == .sdhl ? snapshot.sdhl?.data ?? [] : snapshot.sportAPIGames
-        return ScrollView(.horizontal) {
-            HStack(spacing: 0) {
-                ForEach(games.filter { filter == nil || $0.league.slug == filter }
-                    .sorted { ($0.league.slug == .pwhl ? 0 : 1, $0.start, $0.id)
-                        < ($1.league.slug == .pwhl ? 0 : 1, $1.start, $1.id) }) { game in
+        ScrollView(.horizontal) {
+            HStack(alignment: .top, spacing: 0) {
+                ForEach(Game.tickerGames(snapshot.games, league: filter)) { game in
                     gameLink(game, snapshot: snapshot) {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(game.statusLabel.uppercased())
@@ -230,6 +227,11 @@ struct ScoresView: View {
                                 .foregroundStyle(game.statusLabel == "Live" ? liveRed : game.league.slug.brandColor)
                             compactLine(.away, game, snapshot.teams)
                             compactLine(.home, game, snapshot.teams)
+                            if filter == nil, game.league.slug == .sdhl, let demo = snapshot.sdhl {
+                                Text(demo.date)
+                                    .font(.system(.caption2, design: .monospaced))
+                                    .foregroundStyle(ink)
+                            }
                         }
                         .padding(.horizontal, 11).padding(.vertical, 7)
                         .frame(width: 104)

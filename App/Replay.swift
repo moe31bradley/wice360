@@ -82,6 +82,12 @@ struct Game: Decodable, Identifiable {
     static let periodLength = 1200
     static let duration = 3 * periodLength
 
+    static func tickerGames(_ games: [Game], league: League?) -> [Game] {
+        games.filter { league == nil || $0.league.slug == league }
+            .sorted { ($0.league.slug == .pwhl ? 0 : 1, $0.start, $0.id)
+                < ($1.league.slug == .pwhl ? 0 : 1, $1.start, $1.id) }
+    }
+
     struct Team: Decodable {
         let id: Int
         let name: String

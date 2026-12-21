@@ -32,6 +32,10 @@ struct ReplayTests {
         precondition(sdhl.date == "2026-12-06" && sdhl.dateLabel == "Sunday, December 6, 2026")
         precondition(sdhl.sourceURL.host == "stats.swehockey.se")
         precondition(sdhl.data.count == 5 && Set((saturday + sdhl.data).map(\.id)).count == 28)
+        let combined = saturday + sdhl.data
+        let ticker = Game.tickerGames(combined, league: nil)
+        precondition(ticker.count == 28 && ticker.filter { $0.league.slug == .sdhl }.map(\.id) == sdhl.data.map(\.id))
+        precondition(Game.tickerGames(combined, league: .sdhl).map(\.id) == sdhl.data.map(\.id))
         precondition(sdhl.data.allSatisfy {
             $0.start.hasPrefix(sdhl.date) && $0.league.slug == .sdhl && !$0.isReplayable &&
             $0.demoBoxScoreURL?.host == sdhl.sourceURL.host &&
