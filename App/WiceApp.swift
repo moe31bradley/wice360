@@ -39,7 +39,8 @@ struct GameView: View {
         VStack(spacing: 0) {
             GameTopLine(league: league)
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
+                LazyVStack(alignment: .leading, spacing: 0,
+                           pinnedViews: typeSize.isAccessibilitySize ? [] : [.sectionHeaders]) {
                     GameHero(game: replay.game, teams: teams, day: day,
                              status: finished ? "Final" : "Replay",
                              clock: finished ? nil : Replay.periodClock(at: seconds),
