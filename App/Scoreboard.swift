@@ -180,6 +180,7 @@ struct ScoresView: View {
                         .background(selection == option ? ink : Color.clear)
                         .foregroundStyle(selection == option ? .white : ink)
                         .overlay(alignment: .trailing) { Rectangle().fill(rule).frame(width: 1) }
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selection == option ? .isSelected : [])
