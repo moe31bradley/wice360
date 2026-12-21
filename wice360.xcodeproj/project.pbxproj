@@ -1,0 +1,37 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		C0FFEE000000000000000001 = {isa = PBXProject; attributes = { LastUpgradeCheck = 2660; }; buildConfigurationList = C0FFEE000000000000000008; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; knownRegions = (en, Base); mainGroup = C0FFEE000000000000000003; productRefGroup = C0FFEE000000000000000007; projectDirPath = ""; projectRoot = ""; targets = (C0FFEE000000000000000002,); };
+		C0FFEE000000000000000002 = {isa = PBXNativeTarget; buildConfigurationList = C0FFEE000000000000000009; buildPhases = (C0FFEE000000000000000004, C0FFEE000000000000000005,); buildRules = (); dependencies = (); name = wice360; productName = wice360; productReference = C0FFEE000000000000000006; productType = "com.apple.product-type.application"; };
+		C0FFEE000000000000000003 = {isa = PBXGroup; children = (C0FFEE00000000000000000F, C0FFEE000000000000000010, C0FFEE000000000000000011, C0FFEE000000000000000007,); sourceTree = "<group>"; };
+		C0FFEE00000000000000000F = {isa = PBXGroup; children = (C0FFEE000000000000000013, C0FFEE000000000000000014, C0FFEE000000000000000015, C0FFEE000000000000000012,); path = App; sourceTree = "<group>"; };
+		C0FFEE000000000000000010 = {isa = PBXGroup; children = (C0FFEE000000000000000016, C0FFEE000000000000000017,); path = Data; sourceTree = "<group>"; };
+		C0FFEE000000000000000011 = {isa = PBXGroup; children = (C0FFEE00000000000000000E,); path = Config; sourceTree = "<group>"; };
+		C0FFEE000000000000000007 = {isa = PBXGroup; children = (C0FFEE000000000000000006,); name = Products; sourceTree = "<group>"; };
+		C0FFEE000000000000000013 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WiceApp.swift"; sourceTree = "<group>"; };
+		C0FFEE000000000000000014 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Replay.swift"; sourceTree = "<group>"; };
+		C0FFEE000000000000000015 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SportAPI.swift"; sourceTree = "<group>"; };
+		C0FFEE000000000000000016 = {isa = PBXFileReference; lastKnownFileType = text.json; path = "sportapi-score.json"; sourceTree = "<group>"; };
+		C0FFEE000000000000000017 = {isa = PBXFileReference; lastKnownFileType = text.json; path = "demo-enrichment.json"; sourceTree = "<group>"; };
+		C0FFEE00000000000000000E = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Debug.xcconfig"; sourceTree = "<group>"; };
+		C0FFEE000000000000000012 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Info.plist"; sourceTree = "<group>"; };
+		C0FFEE000000000000000006 = {isa = PBXFileReference; explicitFileType = wrapper.application; path = wice360.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C0FFEE000000000000000018 = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000013; };
+		C0FFEE000000000000000019 = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000014; };
+		C0FFEE00000000000000001A = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000015; };
+		C0FFEE00000000000000001B = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000016; };
+		C0FFEE00000000000000001C = {isa = PBXBuildFile; fileRef = C0FFEE000000000000000017; };
+		C0FFEE000000000000000004 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (C0FFEE000000000000000018, C0FFEE000000000000000019, C0FFEE00000000000000001A,); runOnlyForDeploymentPostprocessing = 0; };
+		C0FFEE000000000000000005 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (C0FFEE00000000000000001B, C0FFEE00000000000000001C,); runOnlyForDeploymentPostprocessing = 0; };
+		C0FFEE000000000000000008 = {isa = XCConfigurationList; buildConfigurations = (C0FFEE00000000000000000A, C0FFEE00000000000000000B,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		C0FFEE000000000000000009 = {isa = XCConfigurationList; buildConfigurations = (C0FFEE00000000000000000C, C0FFEE00000000000000000D,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		C0FFEE00000000000000000A = {isa = XCBuildConfiguration; buildSettings = { IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; }; name = Debug; };
+		C0FFEE00000000000000000B = {isa = XCBuildConfiguration; buildSettings = { IPHONEOS_DEPLOYMENT_TARGET = 17.0; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; }; name = Release; };
+		C0FFEE00000000000000000C = {isa = XCBuildConfiguration; baseConfigurationReference = C0FFEE00000000000000000E; buildSettings = { CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = App/Info.plist; INFOPLIST_KEY_UILaunchScreen_Generation = YES; MARKETING_VERSION = 0.1.0; CURRENT_PROJECT_VERSION = 1; PRODUCT_BUNDLE_IDENTIFIER = com.wice360.replay; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = 1; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; }; name = Debug; };
+		C0FFEE00000000000000000D = {isa = XCBuildConfiguration; buildSettings = { CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = App/Info.plist; INFOPLIST_KEY_UILaunchScreen_Generation = YES; MARKETING_VERSION = 0.1.0; CURRENT_PROJECT_VERSION = 1; PRODUCT_BUNDLE_IDENTIFIER = com.wice360.replay; PRODUCT_NAME = "$(TARGET_NAME)"; TARGETED_DEVICE_FAMILY = 1; SPORTAPI_AI_KEY = ""; }; name = Release; };
+	};
+	rootObject = C0FFEE000000000000000001;
+}

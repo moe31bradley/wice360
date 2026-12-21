@@ -1,0 +1,508 @@
+{
+  "gameID": 8246,
+  "boxScoreURL": "https://goprincetontigers.com/sports/womens-ice-hockey/stats/2026-27/penn-state/boxscore/21796",
+  "rosterURLs": {
+    "home": "https://goprincetontigers.com/sports/womens-ice-hockey/roster/2026-27",
+    "away": "https://gopsusports.com/sports/womens-ice-hockey/roster/season/2026-27"
+  },
+  "events": [
+    {
+      "side": "home",
+      "kind": "penalty",
+      "seconds": 7.0,
+      "player": "Rosie Klein",
+      "assists": [],
+      "detail": "Holding · 2 min"
+    },
+    {
+      "side": "home",
+      "kind": "penalty",
+      "seconds": 702.0,
+      "player": "Angelina DiGirolamo",
+      "assists": [],
+      "detail": "Elbowing · 2 min"
+    },
+    {
+      "side": "away",
+      "kind": "goal",
+      "seconds": 811.0,
+      "player": "Taya MacDonald",
+      "assists": [
+        "Sofia Ismael",
+        "Abby Stonehouse"
+      ],
+      "detail": "Power Play"
+    },
+    {
+      "side": "home",
+      "kind": "goal",
+      "seconds": 1375.0,
+      "player": "Chloe Brinson",
+      "assists": [
+        "Angelina DiGirolamo"
+      ],
+      "detail": "Even strength"
+    },
+    {
+      "side": "away",
+      "kind": "penalty",
+      "seconds": 1492.0,
+      "player": "Kylie Amelkovich",
+      "assists": [],
+      "detail": "Boarding · 2 min"
+    },
+    {
+      "side": "home",
+      "kind": "penalty",
+      "seconds": 1656.0,
+      "player": "Hannah Fetterolf",
+      "assists": [],
+      "detail": "Slashing · 2 min"
+    },
+    {
+      "side": "away",
+      "kind": "penalty",
+      "seconds": 1914.0,
+      "player": "Ashley Kokavec",
+      "assists": [],
+      "detail": "Hitting from behind · 2 min"
+    },
+    {
+      "side": "home",
+      "kind": "goal",
+      "seconds": 2006.0,
+      "player": "Caroline Averill",
+      "assists": [
+        "Ellie Dimatos",
+        "Mackenzie Alexander"
+      ],
+      "detail": "Power Play"
+    },
+    {
+      "side": "home",
+      "kind": "penalty",
+      "seconds": 2049.0,
+      "player": "Gabby Kim",
+      "assists": [],
+      "detail": "Body checking · 2 min"
+    },
+    {
+      "side": "away",
+      "kind": "penalty",
+      "seconds": 2101.0,
+      "player": "Kylie Amelkovich",
+      "assists": [],
+      "detail": "Interference · 2 min"
+    },
+    {
+      "side": "away",
+      "kind": "goal",
+      "seconds": 2165.0,
+      "player": "Sophie Morrow",
+      "assists": [
+        "Abby Stonehouse",
+        "McKenna Walsh"
+      ],
+      "detail": "Even strength"
+    },
+    {
+      "side": "away",
+      "kind": "goal",
+      "seconds": 2658.0,
+      "player": "McKenna Walsh",
+      "assists": [
+        "Lorelai Nelson",
+        "Alanna Devlin"
+      ],
+      "detail": "Even strength"
+    },
+    {
+      "side": "away",
+      "kind": "goal",
+      "seconds": 2724.0,
+      "player": "Sophie Morrow",
+      "assists": [
+        "Mikah Keller",
+        "Sofia Ismael"
+      ],
+      "detail": "Even strength"
+    },
+    {
+      "side": "away",
+      "kind": "penalty",
+      "seconds": 2940.0,
+      "player": "Kylie Amelkovich",
+      "assists": [],
+      "detail": "Interference · 2 min"
+    },
+    {
+      "side": "home",
+      "kind": "goal",
+      "seconds": 3011.0,
+      "player": "Gabby Kim",
+      "assists": [
+        "Riley Sorokan",
+        "Megan Healy"
+      ],
+      "detail": "Power Play"
+    },
+    {
+      "side": "away",
+      "kind": "goal",
+      "seconds": 3548.8,
+      "player": "Sofia Ismael",
+      "assists": [
+        "Danica Maynard"
+      ],
+      "detail": "Empty Net"
+    }
+  ],
+  "stats": {
+    "away": {
+      "shots": 39,
+      "shotsByPeriod": [
+        13,
+        16,
+        10
+      ],
+      "goalies": [
+        {
+          "name": "Morgan Stickney",
+          "minutes": "60:00",
+          "saves": 22,
+          "goalsAgainst": 3
+        }
+      ]
+    },
+    "home": {
+      "shots": 25,
+      "shotsByPeriod": [
+        2,
+        10,
+        13
+      ],
+      "goalies": [
+        {
+          "name": "Uma Corniea",
+          "minutes": "58:00",
+          "saves": 34,
+          "goalsAgainst": 4
+        }
+      ]
+    }
+  },
+  "rosters": {
+    "home": [
+      {
+        "number": "2",
+        "name": "Gabby Kim",
+        "position": "Defense",
+        "year": "Sr.",
+        "hometown": "Los Angeles, Calif."
+      },
+      {
+        "number": "3",
+        "name": "Angelina DiGirolamo",
+        "position": "Forward",
+        "year": "Jr.",
+        "hometown": "Woburn, Mass."
+      },
+      {
+        "number": "6",
+        "name": "Chloe Brinson",
+        "position": "Forward",
+        "year": "Fr.",
+        "hometown": "Larchmont, N.Y. "
+      },
+      {
+        "number": "7",
+        "name": "Mackenzie Alexander",
+        "position": "Forward",
+        "year": "Jr.",
+        "hometown": "Etobicoke, Ont."
+      },
+      {
+        "number": "10",
+        "name": "Ellie Dimatos",
+        "position": "Defense",
+        "year": "So.",
+        "hometown": "Princeton, N.J."
+      },
+      {
+        "number": "12",
+        "name": "Teja Gatfield",
+        "position": "Defense",
+        "year": "Sr.",
+        "hometown": "Arva, Ont."
+      },
+      {
+        "number": "15",
+        "name": "Rosie Klein",
+        "position": "Defense",
+        "year": "Jr.",
+        "hometown": "Chicago, Ill."
+      },
+      {
+        "number": "16",
+        "name": "Caroline Averill",
+        "position": "Forward",
+        "year": "Fr.",
+        "hometown": "Wayland, Mass."
+      },
+      {
+        "number": "17",
+        "name": "Megan Healy",
+        "position": "Defense",
+        "year": "So.",
+        "hometown": "South Burlington, Vt."
+      },
+      {
+        "number": "18",
+        "name": "Hannah Fetterolf",
+        "position": "Forward",
+        "year": "Jr.",
+        "hometown": "Sewickley, Pa."
+      },
+      {
+        "number": "19",
+        "name": "Tina Scalese",
+        "position": "Forward",
+        "year": "Fr.",
+        "hometown": "West Boylston, Mass."
+      },
+      {
+        "number": "20",
+        "name": "Brooklyn Nimegeers",
+        "position": "Defense",
+        "year": "Jr.",
+        "hometown": "Moose Jaw, Sask."
+      },
+      {
+        "number": "21",
+        "name": "Sawyer Fleming",
+        "position": "Forward",
+        "year": "So.",
+        "hometown": "Rochester, Minn."
+      },
+      {
+        "number": "22",
+        "name": "Catie Collins",
+        "position": "Defense",
+        "year": "So.",
+        "hometown": "South Burlington, Vt."
+      },
+      {
+        "number": "23",
+        "name": "Riley Sorokan",
+        "position": "Forward",
+        "year": "So.",
+        "hometown": "Midhurst, Ont."
+      },
+      {
+        "number": "24",
+        "name": "Lucia DiGirolamo",
+        "position": "Forward",
+        "year": "So.",
+        "hometown": "Woburn, Mass."
+      },
+      {
+        "number": "25",
+        "name": "Iris Cheng",
+        "position": "Forward",
+        "year": "Fr.",
+        "hometown": "Naperville, Ill. "
+      },
+      {
+        "number": "27",
+        "name": "Ani Kozak",
+        "position": "Forward",
+        "year": "Sr.",
+        "hometown": "Oceanport, N.J."
+      },
+      {
+        "number": "28",
+        "name": "Lia Cericola",
+        "position": "Forward",
+        "year": "Fr.",
+        "hometown": "West Chester, P.A."
+      },
+      {
+        "number": "30",
+        "name": "Lia Nevo",
+        "position": "Goaltender",
+        "year": "So.",
+        "hometown": "Albany, N.Y."
+      },
+      {
+        "number": "33",
+        "name": "Kitty Williams",
+        "position": "Goaltender",
+        "year": "So.",
+        "hometown": "Franklin Lakes, N.J."
+      },
+      {
+        "number": "41",
+        "name": "Uma Corniea",
+        "position": "Goaltender",
+        "year": "Sr.",
+        "hometown": "Edina, Minn."
+      }
+    ],
+    "away": [
+      {
+        "number": "1",
+        "name": "Morgan Stickney",
+        "position": "Goaltender",
+        "year": "Freshman",
+        "hometown": "St. Charles, Mo."
+      },
+      {
+        "number": "2",
+        "name": "Grace Tullock",
+        "position": "Defense",
+        "year": "Junior",
+        "hometown": "Burnt Hills, N.Y."
+      },
+      {
+        "number": "3",
+        "name": "Alanna Devlin",
+        "position": "Forward",
+        "year": "Junior",
+        "hometown": "Marshfield, Mass."
+      },
+      {
+        "number": "5",
+        "name": "Megan Hosman",
+        "position": "Defense",
+        "year": "Freshman",
+        "hometown": "Ann Arbor, Mich."
+      },
+      {
+        "number": "6",
+        "name": "Kylie Amelkovich",
+        "position": "Forward",
+        "year": "Freshman",
+        "hometown": "Glen Ellyn, Ill."
+      },
+      {
+        "number": "7",
+        "name": "Taya MacDonald",
+        "position": "Defense",
+        "year": "Junior",
+        "hometown": "London, Ontario"
+      },
+      {
+        "number": "8",
+        "name": "Grace Outwater",
+        "position": "Forward",
+        "year": "Junior",
+        "hometown": "Picton, Ontario"
+      },
+      {
+        "number": "9",
+        "name": "Shelby Shane",
+        "position": "Defense",
+        "year": "Sophomore",
+        "hometown": "Kutztown, Pa."
+      },
+      {
+        "number": "10",
+        "name": "Sofia Ismael",
+        "position": "Forward",
+        "year": "Freshman",
+        "hometown": "St. George, Ontario"
+      },
+      {
+        "number": "11",
+        "name": "Abby Stonehouse",
+        "position": "Forward",
+        "year": "Junior",
+        "hometown": "Blenheim, Ontario"
+      },
+      {
+        "number": "12",
+        "name": "McKenna Walsh",
+        "position": "Forward",
+        "year": "Junior",
+        "hometown": "Oswego, Ill."
+      },
+      {
+        "number": "13",
+        "name": "Sydney McIntosh",
+        "position": "Forward",
+        "year": "Freshman",
+        "hometown": "Langley, British Columbia"
+      },
+      {
+        "number": "17",
+        "name": "Matilde Fantin",
+        "position": "Forward",
+        "year": "Sophomore",
+        "hometown": "Como, Italy"
+      },
+      {
+        "number": "18",
+        "name": "Lorelai Nelson",
+        "position": "Forward",
+        "year": "Freshman",
+        "hometown": "Edina, Minn."
+      },
+      {
+        "number": "19",
+        "name": "Ashley Kokavec",
+        "position": "Defense",
+        "year": "Senior",
+        "hometown": "Palm Beach, Fla."
+      },
+      {
+        "number": "21",
+        "name": "Nicole Hall",
+        "position": "Forward",
+        "year": "Junior",
+        "hometown": "Stockholm, Sweden"
+      },
+      {
+        "number": "22",
+        "name": "Sophie Morrow",
+        "position": "Defense",
+        "year": "Sophomore",
+        "hometown": "Darien, Conn."
+      },
+      {
+        "number": "27",
+        "name": "Danica Maynard",
+        "position": "Defense",
+        "year": "Sophomore",
+        "hometown": "Lake Country, British Columbia"
+      },
+      {
+        "number": "28",
+        "name": "Mikah Keller",
+        "position": "Forward",
+        "year": "Sophomore",
+        "hometown": "Mosinee, Wis."
+      },
+      {
+        "number": "29",
+        "name": "Savanna Muir",
+        "position": "Goaltender",
+        "year": "Junior",
+        "hometown": "Elizabeth, Pa."
+      },
+      {
+        "number": "30",
+        "name": "Kayla McCarthy",
+        "position": "Forward",
+        "year": "Freshman",
+        "hometown": "Pittsburgh, Pa."
+      },
+      {
+        "number": "45",
+        "name": "Maddy Campbell",
+        "position": "Goaltender",
+        "year": "Sophomore",
+        "hometown": "Courtice, Ontario"
+      }
+    ]
+  }
+}
