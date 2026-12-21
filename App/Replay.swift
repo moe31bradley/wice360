@@ -73,8 +73,7 @@ struct Enrichment: Decodable {
         let player: String
         let assists: [String]
         let detail: String
-        var period: Int { Int(seconds) / Game.periodLength + 1 }
-        var remaining: Int { Game.periodLength - Int(seconds) % Game.periodLength }
+        var period: Int { Replay.period(at: seconds) }
     }
 
     let gameID: Int
@@ -113,6 +112,10 @@ struct Replay {
         return enrichment.events.filter { $0.kind != .goal || usesOfficialGoalTimes }
     }
 
+    func visibleEvents(at seconds: Double) -> [Enrichment.Event] {
+        events.filter { $0.seconds <= seconds }.reversed()
+    }
+
     func score(_ side: Side, at seconds: Double) -> Int {
         if usesOfficialGoalTimes {
             return events.filter { $0.kind == .goal && $0.side == side && $0.seconds <= seconds }.count
@@ -121,7 +124,12 @@ struct Replay {
         return game[side].periods?.prefix(completed).reduce(0, +) ?? 0
     }
 
-    static func clock(_ seconds: Int) -> String {
-        String(format: "%02d:%02d", seconds / 60, seconds % 60)
+    static func period(at seconds: Double) -> Int {
+        Int(seconds) / Game.periodLength + 1
+    }
+
+    static func remainingClock(at seconds: Double) -> String {
+        let remaining = Game.periodLength - Int(seconds) % Game.periodLength
+        return String(format: "%02d:%02d", remaining / 60, remaining % 60)
     }
 }

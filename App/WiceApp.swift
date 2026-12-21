@@ -140,9 +140,6 @@ private struct GameView: View {
     @State private var playing = false
 
     private var finished: Bool { seconds >= Double(Game.duration) }
-    private var visibleEvents: [Enrichment.Event] {
-        replay.events.filter { $0.seconds <= seconds }.reversed()
-    }
 
     var body: some View {
         ScrollView {
@@ -186,10 +183,10 @@ private struct GameView: View {
             HStack {
                 score(.away)
                 VStack(spacing: 6) {
-                    Text(finished ? "FINAL" : "PERIOD \(Int(seconds) / Game.periodLength + 1)")
+                    Text(finished ? "FINAL" : "PERIOD \(Replay.period(at: seconds))")
                         .font(.caption.weight(.black)).tracking(1).foregroundStyle(accent)
                     if !finished {
-                        Text(Replay.clock(Game.periodLength - Int(seconds) % Game.periodLength))
+                        Text("\(Replay.remainingClock(at: seconds)) left")
                             .font(.title3.monospacedDigit().bold())
                     }
                 }
@@ -249,7 +246,8 @@ private struct GameView: View {
     }
 
     private var timeline: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        let visibleEvents = replay.visibleEvents(at: seconds)
+        return VStack(alignment: .leading, spacing: 10) {
             Text("Game timeline").font(.headline)
             if !replay.usesOfficialGoalTimes {
                 Text("Only period scores are available. The score updates at each period break.")
@@ -275,7 +273,7 @@ private struct GameView: View {
                         }
                     }
                     Spacer(minLength: 4)
-                    Text("P\(event.period)  \(Replay.clock(event.remaining))")
+                    Text("P\(event.period) · \(Replay.remainingClock(at: event.seconds)) left")
                         .font(.caption2.monospacedDigit().weight(.bold)).foregroundStyle(.secondary)
                 }
                 .padding(12)
