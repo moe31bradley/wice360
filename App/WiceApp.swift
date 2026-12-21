@@ -21,6 +21,7 @@ struct GameView: View {
     @State private var seconds = 0.0
     @State private var speed = 60
     @State private var playing = false
+    @GestureState private var scrubAnchor: Double?
     @State private var revealedFinalBoxScore = false
     @State private var rosterSide = Side.away
 
@@ -171,16 +172,25 @@ struct GameView: View {
         return slider
             .overlay {
                 GeometryReader { geometry in
+                    let thumbInset = 16.0
+                    let trackWidth = max(1, geometry.size.width - 2 * thumbInset)
+                    let startPosition = { (x: CGFloat) -> Double in
+                        let offset = x - thumbInset
+                        let thumbOffset = trackWidth * seconds / duration
+                        return abs(offset - thumbOffset) <= thumbInset ? seconds : duration * offset / trackWidth
+                    }
                     Color.clear
                         .contentShape(Rectangle())
                         .accessibilityHidden(true)
                         .gesture(DragGesture(minimumDistance: 0)
+                            .updating($scrubAnchor) { drag, anchor, _ in
+                                if anchor == nil { anchor = startPosition(drag.startLocation.x) }
+                            }
                             .onChanged { drag in
                                 playing = false
-                                let thumbInset = 16.0
-                                let trackWidth = max(1, geometry.size.width - 2 * thumbInset)
-                                let progress = (drag.location.x - thumbInset) / trackWidth
-                                seconds = duration * max(0, min(1, progress))
+                                let anchor = scrubAnchor ?? startPosition(drag.startLocation.x)
+                                let offset = duration * drag.translation.width / trackWidth
+                                seconds = max(0, min(duration, anchor + offset))
                             }
                             .onEnded { _ in savedSeconds = seconds })
                 }
