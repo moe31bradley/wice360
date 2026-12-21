@@ -213,6 +213,10 @@ struct Replay {
         return game[side].periods?.prefix(completed).reduce(0, +) ?? 0
     }
 
+    static func showsFinalBoxScore(at seconds: Double, revealed: Bool) -> Bool {
+        revealed || seconds >= Double(Game.duration)
+    }
+
     static func period(at seconds: Double) -> Int {
         Int(seconds) / Game.periodLength + 1
     }

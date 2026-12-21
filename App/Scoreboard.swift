@@ -542,6 +542,10 @@ struct FinalGameView: View {
             }
             Text("SportAPI.ai doesn’t provide goal scorers, shots on goal, or penalties for this game.")
                 .font(.subheadline).foregroundStyle(.white.opacity(0.78))
+            if day == .saturday && game.league.slug == .ncaa {
+                Text("Player stats are also unavailable.")
+                    .font(.subheadline).foregroundStyle(.white.opacity(0.78))
+            }
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
