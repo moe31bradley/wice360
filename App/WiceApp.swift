@@ -177,7 +177,8 @@ struct GameView: View {
                     let startPosition = { (x: CGFloat) -> Double in
                         let offset = x - thumbInset
                         let thumbOffset = trackWidth * seconds / duration
-                        return abs(offset - thumbOffset) <= thumbInset ? seconds : duration * offset / trackWidth
+                        let isThumbGrab = offset > 0 && offset < trackWidth && abs(offset - thumbOffset) <= thumbInset
+                        return isThumbGrab ? seconds : duration * offset / trackWidth
                     }
                     Color.clear
                         .contentShape(Rectangle())
