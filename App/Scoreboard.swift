@@ -24,7 +24,7 @@ extension League {
     var brandColor: Color {
         switch self {
         case .pwhl: Color(rgb: "33058D")
-        case .sdhl: Color(rgb: "3200D0")
+        case .sdhl: Color(rgb: "795100")
         case .ncaa: Color(rgb: "0071BC")
         }
     }
@@ -32,7 +32,7 @@ extension League {
     var lightColor: Color {
         switch self {
         case .pwhl: Color(rgb: "C6AAFF")
-        case .sdhl: Color(rgb: "C8BFFF")
+        case .sdhl: Color(rgb: "FFE278")
         case .ncaa: Color(rgb: "8BD4FF")
         }
     }
@@ -67,7 +67,8 @@ struct LeaguePattern: View {
                 lines.move(to: CGPoint(x: center.x, y: 0))
                 lines.addLine(to: CGPoint(x: center.x, y: y))
             }
-            context.stroke(lines, with: .color(league.lightColor.opacity(0.28)), lineWidth: 1)
+            context.stroke(lines, with: .color(league.lightColor.opacity(league == .sdhl ? 0.52 : 0.28)),
+                           lineWidth: 1)
         }
         .accessibilityHidden(true)
     }
