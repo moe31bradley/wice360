@@ -134,6 +134,7 @@ private struct GameView: View {
     }
 
     let replay: Replay
+    @Environment(\.scenePhase) private var scenePhase
     @State private var tab = Tab.feed
     @State private var seconds = 0.0
     @State private var speed = 60
@@ -161,12 +162,16 @@ private struct GameView: View {
         }
         .background(ink.ignoresSafeArea())
         .navigationTitle("Game centre").navigationBarTitleDisplayMode(.inline)
-        .task(id: playing) {
-            guard playing else { return }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { playing = false }
+        }
+        .task(id: playing && scenePhase == .active) {
+            guard playing, scenePhase == .active else { return }
             let clock = ContinuousClock()
             var previous = clock.now
             while !Task.isCancelled && !finished {
                 do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
+                guard !Task.isCancelled, playing, scenePhase == .active else { return }
                 let now = clock.now
                 let elapsed = previous.duration(to: now).components
                 seconds = min(Double(Game.duration), seconds + Double(speed) *
