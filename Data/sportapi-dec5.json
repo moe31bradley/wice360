@@ -1,0 +1,862 @@
+{
+  "date": "2026-12-05",
+  "data": [
+    {
+      "id": 8226,
+      "league": {
+        "id": 3,
+        "name": "NCAA Division I Women's Ice Hockey",
+        "slug": "ncaa-women"
+      },
+      "start": "2026-12-05T18:00:00Z",
+      "venue": "Total Mortgage Arena",
+      "status": "FT",
+      "home": {
+        "id": 131,
+        "name": "Sacred Heart Pioneers Women",
+        "slug": "sacred-heart-pioneers-women",
+        "abbreviation": "SHU",
+        "score": 3,
+        "periods": [
+          0,
+          2,
+          1
+        ],
+        "shootout": null
+      },
+      "away": {
+        "id": 105,
+        "name": "Post University Eagles Women",
+        "slug": "post-university-eagles-women",
+        "abbreviation": "PU",
+        "score": 1,
+        "periods": [
+          0,
+          1,
+          0
+        ],
+        "shootout": null
+      }
+    },
+    {
+      "id": 8227,
+      "league": {
+        "id": 3,
+        "name": "NCAA Division I Women's Ice Hockey",
+        "slug": "ncaa-women"
+      },
+      "start": "2026-12-05T18:00:00Z",
+      "venue": "Mercyhurst Ice Center",
+      "status": "FT",
+      "home": {
+        "id": 99,
+        "name": "Mercyhurst Lakers Women",
+        "slug": "mercyhurst-lakers-women",
+        "abbreviation": "MERC",
+        "score": 2,
+        "periods": [
+          0,
+          1,
+          1
+        ],
+        "shootout": null
+      },
+      "away": {
+        "id": 104,
+        "name": "Lindenwood Lions Women",
+        "slug": "lindenwood-lions-women",
+        "abbreviation": "LIN",
+        "score": 1,
+        "periods": [
+          0,
+          0,
+          1
+        ],
+        "shootout": null
+      }
+    },
+    {
+      "id": 8228,
+      "league": {
+        "id": 3,
+        "name": "NCAA Division I Women's Ice Hockey",
+        "slug": "ncaa-women"
+      },
+      "start": "2026-12-05T19:00:00Z",
+      "venue": "Fred Rust Ice Arena",
+      "status": "FT",
+      "home": {
+        "id": 118,
+        "name": "Delaware Blue Hens Women",
+        "slug": "delaware-blue-hens-women",
+        "abbreviation": "DEL",
+        "score": 1,
+        "periods": [
+          0,
+          1,
+          0
+        ],
+        "shootout": null
+      },
+      "away": {
+        "id": 115,
+        "name": "RIT Tigers Women",
+        "slug": "rit-tigers-women",
+        "abbreviation": "RIT",
+        "score": 2,
+        "periods": [
+          0,
+          2,
+          0
+        ],
+        "shootout": null
+      }
+    },
+    {
+      "id": 8229,
+      "league": {
+        "id": 3,
+        "name": "NCAA Division I Women's Ice Hockey",
+        "slug": "ncaa-women"
+      },
+      "start": "2026-12-05T19:00:00Z",
+      "venue": "Pegula Ice Arena",
+      "status": "FT",
+      "home": {
+        "id": 109,
+        "name": "Penn State Nittany Lions Women",
+        "slug": "penn-state-nittany-lions-women",
+        "abbreviation": "PSU",
+        "score": 3,
+        "periods": [
+          1,
+          2,
+          0
+        ],
+        "shootout": null
+      },
+      "away": {
+        "id": 108,
+        "name": "Syracuse Orange Women",
+        "slug": "syracuse-orange-women",
+        "abbreviation": "SYR",
+        "score": 2,
+        "periods": [
+          1,
+          0,
+          1
+        ],
+        "shootout": null
+      }
+    },
+    {
+      "id": 8230,
+      "league": {
+        "id": 3,
+        "name": "NCAA Division I Women's Ice Hockey",
+        "slug": "ncaa-women"
+      },
+      "start": "2026-12-05T19:00:00Z",
+      "venue": "Hart Center Arena",
+      "status": "FT",
+      "home": {
+        "id": 113,
+        "name": "Holy Cross Crusaders Women",
+        "slug": "holy-cross-crusaders-women",
+        "abbreviation": "HC",
+        "score": 0,
+        "periods": [
+          0,
+          0,
+          0
+        ],
+        "shootout": null
+      },
+      "away": {
+        "id": 134,
+        "name": "Vermont Catamounts Women",
+        "slug": "vermont-catamounts-women",
+        "abbreviation": "UVM",
+        "score": 1,
+        "periods": [
+          0,
+          0,
+          1
+        ],
+        "shootout": null
+      }
+    },
+    {
+      "id": 8231,
+      "league": {
+        "id": 3,
+        "name": "NCAA Division I Women's Ice Hockey",
+        "slug": "ncaa-women"
+      },
+      "start": "2026-12-05T19:00:00Z",
+      "venue": "Schneider Arena",
+      "status": "FT",
+      "home": {
+        "id": 130,
+        "name": "Providence Friars Women",
+        "slug": "providence-friars-women",
+        "abbreviation": "PROV",
+        "score": 2,
+        "periods": [
+          1,
+          1,
+          0
+        ],
+        "shootout": null
+      },
+      "away": {
+        "id": 122,
+        "name": "Merrimack Warriors Women",
+        "slug": "merrimack-warriors-women",
+        "abbreviation": "MRMK",
+        "score": 0,
+        "periods": [
+          0,
+          0,
+          0
+        ],
+        "shootout": null
+      }
+    },
+    {
+      "id": 8237,
+      "league": {
+        "id": 3,
+        "name": "NCAA Division I Women's Ice Hockey",
+        "slug": "ncaa-women"
+      },
+      "start": "2026-12-05T19:00:00Z",
+      "venue": "Appleton Arena",
+      "status": "AOT",
+      "home": {
+        "id": 110,
+        "name": "St. Lawrence Saints Women",
+        "slug": "st-lawrence-saints-women",
+        "abbreviation": "USL",
+        "score": 1,
+        "periods": [
+          0,
+          0,
+          1,
+          0
+        ],
+        "shootout": null
+      },
+      "away": {
+        "id": 139,
+        "name": "Cornell Big Red Women",
+        "slug": "cornell-big-red-women",
+        "abbreviation": "COR",
+        "score": 1,
+        "periods": [
+          0,
+          1,
+          0,
+          0
+        ],
+        "shootout": null
+      }
+    },
+    {
+      "id": 8225,
+      "league": {
+        "id": 3,
+        "name": "NCAA Division I Women's Ice Hockey",
+        "slug": "ncaa-women"
+      },
+      "start": "2026-12-05T20:00:00Z",
+      "venue": "OSU Ice Rink",
+      "status": "FT",
+      "home": {
+        "id": 137,
+        "name": "Ohio State Buckeyes Women",
+        "slug": "ohio-state-buckeyes-women",
+        "abbreviation": "OSU",
+        "score": 5,
+        "periods": [
+          0,
+          1,
+          4
+        ],
+        "shootout": null
+      },
+      "away": {
+        "id": 102,
+        "name": "Minnesota State Mavericks Women",
+        "slug": "minnesota-state-mavericks-women",
+        "abbreviation": "MNST",
+        "score": 1,
+        "periods": [
+          0,
+          1,
+          0
+        ],
+        "shootout": null
+      }
+    },
+    {
+      "id": 8233,
+      "league": {
+        "id": 3,
+        "name": "NCAA Division I Women's Ice Hockey",
+        "slug": "ncaa-women"
+      },
+      "start": "2026-12-05T20:00:00Z",
+      "venue": "Toscano Family Ice Forum",
+      "status": "FT",
+      "home": {
+        "id": 114,
+        "name": "UConn Huskies Women",
+        "slug": "uconn-huskies-women",
+        "abbreviation": "CONN",
+        "score": 4,
+        "periods": [
+          1,
+          2,
+          1
+        ],
+        "shootout": null
+      },
+      "away": {
+        "id": 133,
+        "name": "Boston University Terriers Women",
+        "slug": "boston-university-terriers-women",
+        "abbreviation": "BU",
+        "score": 1,
+        "periods": [
+          0,
+          1,
+          0
+        ],
+        "shootout": null
+      }
+    },
+    {
+      "id": 8234,
+      "league": {
+        "id": 3,
+        "name": "NCAA Division I Women's Ice Hockey",
+        "slug": "ncaa-women"
+      },
+      "start": "2026-12-05T20:00:00Z",
+      "venue": "Cheel Arena",
+      "status": "FT",
+      "home": {
+        "id": 123,
+        "name": "Clarkson Golden Knights Women",
+        "slug": "clarkson-golden-knights-women",
+        "abbreviation": "CLAR",
+        "score": 4,
+        "periods": [
+          1,
+          2,
+          1
+        ],
+        "shootout": null
+      },
+      "away": {
+        "id": 136,
+        "name": "Colgate Raiders Women",
+        "slug": "colgate-raiders-women",
+        "abbreviation": "COLG",
+        "score": 2,
+        "periods": [
+          0,
+          1,
+          1
+        ],
+        "shootout": null
+      }
+    },
+    {
+      "id": 8235,
+      "league": {
+        "id": 3,
+        "name": "NCAA Division I Women's Ice Hockey",
+        "slug": "ncaa-women"
+      },
+      "start": "2026-12-05T20:00:00Z",
+      "venue": "Thompson Arena",
+      "status": "FT",
+      "home": {
+        "id": 142,
+        "name": "Dartmouth Big Green Women",
+        "slug": "dartmouth-big-green-women",
+        "abbreviation": "DART",
+        "score": 3,
+        "periods": [
+          0,
+          2,
+          1
+        ],
+        "shootout": null
+      },
+      "away": {
+        "id": 138,
+        "name": "Princeton Tigers Women",
+        "slug": "princeton-tigers-women",
+        "abbreviation": "PRIN",
+        "score": 1,
+        "periods": [
+          1,
+          0,
+          0
+        ],
+        "shootout": null
+      }
+    },
+    {
+      "id": 8236,
+      "league": {
+        "id": 3,
+        "name": "NCAA Division I Women's Ice Hockey",
+        "slug": "ncaa-women"
+      },
+      "start": "2026-12-05T20:00:00Z",
+      "venue": "Meehan Auditorium",
+      "status": "AOT",
+      "home": {
+        "id": 140,
+        "name": "Brown Bears Women",
+        "slug": "brown-bears-women",
+        "abbreviation": "BRWN",
+        "score": 2,
+        "periods": [
+          0,
+          0,
+          2,
+          0
+        ],
+        "shootout": null
+      },
+      "away": {
+        "id": 101,
+        "name": "Rensselaer Engineers Women",
+        "slug": "rensselaer-engineers-women",
+        "abbreviation": "RPI",
+        "score": 2,
+        "periods": [
+          0,
+          0,
+          2,
+          0
+        ],
+        "shootout": null
+      }
+    },
+    {
+      "id": 8238,
+      "league": {
+        "id": 3,
+        "name": "NCAA Division I Women's Ice Hockey",
+        "slug": "ncaa-women"
+      },
+      "start": "2026-12-05T20:00:00Z",
+      "venue": "Ingalls Rink",
+      "status": "FT",
+      "home": {
+        "id": 143,
+        "name": "Yale Bulldogs Women",
+        "slug": "yale-bulldogs-women",
+        "abbreviation": "YALE",
+        "score": 6,
+        "periods": [
+          2,
+          2,
+          2
+        ],
+        "shootout": null
+      },
+      "away": {
+        "id": 120,
+        "name": "Union (NY) Garnet Chargers Women",
+        "slug": "union-ny-garnet-chargers-women",
+        "abbreviation": "UNNY",
+        "score": 0,
+        "periods": [
+          0,
+          0,
+          0
+        ],
+        "shootout": null
+      }
+    },
+    {
+      "id": 8232,
+      "league": {
+        "id": 3,
+        "name": "NCAA Division I Women's Ice Hockey",
+        "slug": "ncaa-women"
+      },
+      "start": "2026-12-05T21:00:00Z",
+      "venue": "AMSOIL Arena",
+      "status": "FT",
+      "home": {
+        "id": 100,
+        "name": "Minnesota Duluth Bulldogs Women",
+        "slug": "minnesota-duluth-bulldogs-women",
+        "abbreviation": "UMD",
+        "score": 5,
+        "periods": [
+          1,
+          2,
+          2
+        ],
+        "shootout": null
+      },
+      "away": {
+        "id": 103,
+        "name": "St. Cloud State Huskies Women",
+        "slug": "st-cloud-state-huskies-women",
+        "abbreviation": "SCSU",
+        "score": 0,
+        "periods": [
+          0,
+          0,
+          0
+        ],
+        "shootout": null
+      }
+    },
+    {
+      "id": 8239,
+      "league": {
+        "id": 3,
+        "name": "NCAA Division I Women's Ice Hockey",
+        "slug": "ncaa-women"
+      },
+      "start": "2026-12-05T21:00:00Z",
+      "venue": "Sanford Center",
+      "status": "FT",
+      "home": {
+        "id": 128,
+        "name": "Bemidji State Beavers Women",
+        "slug": "bemidji-state-beavers-women",
+        "abbreviation": "BST",
+        "score": 1,
+        "periods": [
+          0,
+          0,
+          1
+        ],
+        "shootout": null
+      },
+      "away": {
+        "id": 106,
+        "name": "St. Thomas-Minnesota Tommies Women",
+        "slug": "st-thomas-minnesota-tommies-women",
+        "abbreviation": "STMN",
+        "score": 5,
+        "periods": [
+          3,
+          1,
+          1
+        ],
+        "shootout": null
+      }
+    },
+    {
+      "id": 8240,
+      "league": {
+        "id": 3,
+        "name": "NCAA Division I Women's Ice Hockey",
+        "slug": "ncaa-women"
+      },
+      "start": "2026-12-05T21:00:00Z",
+      "venue": "Fidelity Bank Worcester Ice Center",
+      "status": "FT",
+      "home": {
+        "id": 127,
+        "name": "Assumption College Greyhounds Women",
+        "slug": "assumption-college-greyhounds-women",
+        "abbreviation": "ASP",
+        "score": 2,
+        "periods": [
+          1,
+          1,
+          0
+        ],
+        "shootout": null
+      },
+      "away": {
+        "id": 126,
+        "name": "Robert Morris Colonials Women",
+        "slug": "robert-morris-colonials-women",
+        "abbreviation": "RMU",
+        "score": 4,
+        "periods": [
+          2,
+          0,
+          2
+        ],
+        "shootout": null
+      }
+    },
+    {
+      "id": 8241,
+      "league": {
+        "id": 3,
+        "name": "NCAA Division I Women's Ice Hockey",
+        "slug": "ncaa-women"
+      },
+      "start": "2026-12-05T21:30:00Z",
+      "venue": "Bright-Landry Hockey Center",
+      "status": "FT",
+      "home": {
+        "id": 141,
+        "name": "Harvard Crimson Women",
+        "slug": "harvard-crimson-women",
+        "abbreviation": "HARV",
+        "score": 2,
+        "periods": [
+          1,
+          0,
+          1
+        ],
+        "shootout": null
+      },
+      "away": {
+        "id": 116,
+        "name": "Quinnipiac Bobcats Women",
+        "slug": "quinnipiac-bobcats-women",
+        "abbreviation": "QUIN",
+        "score": 6,
+        "periods": [
+          4,
+          1,
+          1
+        ],
+        "shootout": null
+      }
+    },
+    {
+      "id": 8242,
+      "league": {
+        "id": 3,
+        "name": "NCAA Division I Women's Ice Hockey",
+        "slug": "ncaa-women"
+      },
+      "start": "2026-12-05T22:00:00Z",
+      "venue": "Harold Alfond Sports Arena",
+      "status": "FT",
+      "home": {
+        "id": 117,
+        "name": "Maine Black Bears Women",
+        "slug": "maine-black-bears-women",
+        "abbreviation": "ME",
+        "score": 4,
+        "periods": [
+          0,
+          2,
+          2
+        ],
+        "shootout": null
+      },
+      "away": {
+        "id": 107,
+        "name": "New Hampshire Wildcats Women",
+        "slug": "new-hampshire-wildcats-women",
+        "abbreviation": "UNH",
+        "score": 6,
+        "periods": [
+          2,
+          2,
+          2
+        ],
+        "shootout": null
+      }
+    },
+    {
+      "id": 8243,
+      "league": {
+        "id": 3,
+        "name": "NCAA Division I Women's Ice Hockey",
+        "slug": "ncaa-women"
+      },
+      "start": "2026-12-06T00:30:00Z",
+      "venue": "Jason Ritchie Ice Arena",
+      "status": "AOT",
+      "home": {
+        "id": 121,
+        "name": "Franklin Pierce Ravens Women",
+        "slug": "franklin-pierce-ravens-women",
+        "abbreviation": "FRANK",
+        "score": 3,
+        "periods": [
+          2,
+          0,
+          1,
+          0
+        ],
+        "shootout": null
+      },
+      "away": {
+        "id": 132,
+        "name": "Stonehill Skyhawks Women",
+        "slug": "stonehill-skyhawks-women",
+        "abbreviation": "STO",
+        "score": 4,
+        "periods": [
+          2,
+          1,
+          0,
+          1
+        ],
+        "shootout": null
+      }
+    },
+    {
+      "id": 8244,
+      "league": {
+        "id": 3,
+        "name": "NCAA Division I Women's Ice Hockey",
+        "slug": "ncaa-women"
+      },
+      "start": "2026-12-06T01:00:00Z",
+      "venue": "Ridder Arena",
+      "status": "FT",
+      "home": {
+        "id": 111,
+        "name": "Minnesota Golden Gophers Women",
+        "slug": "minnesota-golden-gophers-women",
+        "abbreviation": "MINN",
+        "score": 1,
+        "periods": [
+          0,
+          1,
+          0
+        ],
+        "shootout": null
+      },
+      "away": {
+        "id": 129,
+        "name": "Wisconsin Badgers Women",
+        "slug": "wisconsin-badgers-women",
+        "abbreviation": "WIS",
+        "score": 4,
+        "periods": [
+          1,
+          1,
+          2
+        ],
+        "shootout": null
+      }
+    },
+    {
+      "id": 8722,
+      "league": {
+        "id": 4,
+        "name": "Professional Women's Hockey League",
+        "slug": "pwhl"
+      },
+      "start": "2026-12-05T20:00:00Z",
+      "venue": null,
+      "status": "FT",
+      "home": {
+        "id": 147,
+        "name": "Vancouver Goldeneyes",
+        "slug": "vancouver-goldeneyes",
+        "abbreviation": "VAN",
+        "score": 3,
+        "periods": [
+          1,
+          1,
+          1
+        ],
+        "shootout": null
+      },
+      "away": {
+        "id": 148,
+        "name": "Seattle Torrent",
+        "slug": "seattle-torrent",
+        "abbreviation": "SEA",
+        "score": 2,
+        "periods": [
+          0,
+          2,
+          0
+        ],
+        "shootout": null
+      }
+    },
+    {
+      "id": 8723,
+      "league": {
+        "id": 4,
+        "name": "Professional Women's Hockey League",
+        "slug": "pwhl"
+      },
+      "start": "2026-12-06T00:00:00Z",
+      "venue": null,
+      "status": "FT",
+      "home": {
+        "id": 152,
+        "name": "Montréal Victoire",
+        "slug": "montreal-victoire",
+        "abbreviation": "MTL",
+        "score": 1,
+        "periods": [
+          0,
+          1,
+          0
+        ],
+        "shootout": null
+      },
+      "away": {
+        "id": 155,
+        "name": "Hamilton Havoc",
+        "slug": "hamilton-havoc",
+        "abbreviation": "HAM",
+        "score": 0,
+        "periods": [
+          0,
+          0,
+          0
+        ],
+        "shootout": null
+      }
+    },
+    {
+      "id": 8724,
+      "league": {
+        "id": 4,
+        "name": "Professional Women's Hockey League",
+        "slug": "pwhl"
+      },
+      "start": "2026-12-06T00:00:00Z",
+      "venue": null,
+      "status": "FT",
+      "home": {
+        "id": 156,
+        "name": "San Jose Sea Lions",
+        "slug": "san-jose-sea-lions",
+        "abbreviation": "SJ",
+        "score": 1,
+        "periods": [
+          0,
+          0,
+          1
+        ],
+        "shootout": null
+      },
+      "away": {
+        "id": 145,
+        "name": "Minnesota Frost",
+        "slug": "minnesota-frost",
+        "abbreviation": "MIN",
+        "score": 3,
+        "periods": [
+          0,
+          1,
+          2
+        ],
+        "shootout": null
+      }
+    }
+  ]
+}

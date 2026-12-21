@@ -2,25 +2,72 @@ import Foundation
 
 enum Side: String, Codable, CaseIterable {
     case away, home
-
-    var name: String { self == .home ? "Princeton" : "Penn State" }
-    var mascot: String { self == .home ? "Tigers" : "Nittany Lions" }
-    var abbreviation: String { self == .home ? "PRIN" : "PSU" }
 }
 
-struct Game: Decodable {
-    static let date = "2026-12-09"
-    static let id = 8246
+enum League: String, Decodable, CaseIterable {
+    case pwhl
+    case ncaa = "ncaa-women"
+
+    var shortName: String { self == .pwhl ? "PWHL" : "NCAA DI" }
+    var name: String { self == .pwhl ? "Professional Women’s Hockey League" : "NCAA Division I Women’s Hockey" }
+}
+
+enum ScoreDay: String, CaseIterable {
+    case saturday = "2026-12-05"
+    case replay = "2026-12-09"
+
+    var storageName: String { self == .saturday ? "sportapi-dec5" : "sportapi-score" }
+    var leagues: String { self == .saturday ? "pwhl,ncaa-women" : "ncaa-women" }
+    var tabName: String { self == .saturday ? "SAT DEC 5" : "WED DEC 9" }
+    var title: String { self == .saturday ? "Saturday scores" : "Wednesday replay" }
+    var fullDate: String { self == .saturday ? "Saturday, December 5, 2026" : "Wednesday, December 9, 2026" }
+}
+
+struct TeamBrand: Decodable, Identifiable {
+    let id: Int
+    let name: String
+    let shortName: String
+    let abbreviation: String
+    let league: League
+    let conference: String?
+    let primaryColor: String
+    let secondaryColor: String
+    let logoAsset: String
+    let logoSource: URL
+}
+
+struct ScoreSchedule: Decodable {
+    let date: String
+    let data: [Game]
+
+    func games(for day: ScoreDay) -> [Game] {
+        guard date == day.rawValue else { return [] }
+        return data.filter { day == .saturday || $0.isReplayable }
+            .sorted { ($0.start, $0.id) < ($1.start, $1.id) }
+    }
+}
+
+struct Game: Decodable, Identifiable {
+    static let replayID = 8246
     static let periodLength = 1200
     static let duration = 3 * periodLength
 
     struct Team: Decodable {
+        let id: Int
+        let name: String
         let slug: String
+        let abbreviation: String?
         let score: Int?
         let periods: [Int]?
+        let shootout: Int?
+    }
+
+    struct Competition: Decodable {
+        let slug: League
     }
 
     let id: Int
+    let league: Competition
     let venue: String?
     let start: String
     let status: String
@@ -29,9 +76,29 @@ struct Game: Decodable {
 
     subscript(side: Side) -> Team { side == .home ? home : away }
 
+    var statusLabel: String {
+        switch status {
+        case "FT": "Final"
+        case "AOT": "Final / OT"
+        case "AP": "Final / SO"
+        case "NS": "Scheduled"
+        case "POST": "Postponed"
+        case "CANC": "Cancelled"
+        case "SUSP": "Suspended"
+        case "ABD": "Abandoned"
+        case "P1", "P2", "P3", "OT", "PT", "BT": "Live"
+        default: status
+        }
+    }
+
+    var periodLabels: [String] {
+        let count = max(home.periods?.count ?? 0, away.periods?.count ?? 0)
+        return (0..<count).map { $0 < 3 ? "P\($0 + 1)" : $0 == 3 ? "OT" : "OT\($0 - 2)" }
+    }
+
     var isReplayable: Bool {
-        id == Self.id && status == "FT"
-            && start.hasPrefix(Self.date)
+        id == Self.replayID && league.slug == .ncaa && status == "FT"
+            && start.hasPrefix(ScoreDay.replay.rawValue)
             && home.slug == "princeton-tigers-women" && away.slug == "penn-state-nittany-lions-women"
             && Side.allCases.allSatisfy { side in
                 guard let periods = self[side].periods, periods.count == 3,

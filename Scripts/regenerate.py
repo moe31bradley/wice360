@@ -6,12 +6,13 @@ import json
 import os
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 
 DESTINATION = Path(__file__).resolve().parents[1] / "Data"
 DATE = "2026-12-09"
-SCORES = f"https://sportapi.ai/api/hockey/games/date/{DATE}?league=ncaa-women"
+SAMPLE_DATE = "2026-12-05"
 BOX_SCORE = "https://goprincetontigers.com/sports/womens-ice-hockey/stats/2026-27/penn-state/boxscore/21796"
 ROSTERS = {
     "home": "https://goprincetontigers.com/sports/womens-ice-hockey/roster/2026-27",
@@ -28,16 +29,24 @@ def write(name, data):
     (DESTINATION / name).write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
 
 
-def score_snapshot(key):
-    payload = json.loads(download(SCORES, {"X-Api-Key": key}))
-    game, = (entry for entry in payload["data"] if entry["id"] == 8246)
+def compact_game(game):
     return {
-        **{key: game[key] for key in ("id", "start", "venue", "status")},
+        **{key: game[key] for key in ("id", "league", "start", "venue", "status")},
         **{
-            side: {key: game[side][key] for key in ("slug", "score", "periods")}
+            side: {key: game[side][key] for key in ("id", "name", "slug", "abbreviation", "score", "periods", "shootout")}
             for side in ("home", "away")
         },
     }
+
+
+def score_snapshot(key, date, leagues, game_id=None):
+    query = urlencode({"league": leagues, "tz": "America/New_York"})
+    url = f"https://sportapi.ai/api/hockey/games/date/{date}?{query}"
+    payload = json.loads(download(url, {"X-Api-Key": key}))
+    games = [compact_game(game) for game in payload["data"] if game_id is None or game["id"] == game_id]
+    if not games:
+        raise ValueError(f"No matching games returned for {date}")
+    return {"date": date, "data": games}
 
 
 class TableParser(HTMLParser):
@@ -153,6 +162,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.fixture in ("scores", "all"):
         key = os.environ.get("SPORTAPI_AI_KEY") or parser.error("Set SPORTAPI_AI_KEY to regenerate scores")
-        write("sportapi-score.json", score_snapshot(key))
+        write("sportapi-dec5.json", score_snapshot(key, SAMPLE_DATE, "pwhl,ncaa-women"))
+        write("sportapi-score.json", score_snapshot(key, DATE, "ncaa-women", 8246))
     if args.fixture in ("enrichment", "all"):
         write("demo-enrichment.json", enrichment())

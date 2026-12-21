@@ -1,26 +1,28 @@
 # wice360
 
-A native iPhone score centre for women’s hockey. The first build replays Princeton vs. Penn State from December 9, 2026.
+A native iPhone score centre for women’s hockey. The Saturday, December 5, 2026 slate shows 23 scores across the PWHL and NCAA Division I. The December 9 tab replays Princeton vs. Penn State.
 
 ## Try it on iPhone or the simulator
 
 1. Clone this repository and open `wice360.xcodeproj` in Xcode. Select the **wice360** scheme and an iPhone running iOS 17 or later.
 2. On a physical iPhone, add your Apple account in Xcode and select your team in **Signing & Capabilities**. If the bundle ID is unavailable to your team, choose a unique one.
-3. Press **Run**. Open the game from **Scores**, then press **Play**. Change speed, scrub to any game-clock position, or open the box score and either team's roster. No key is required for the bundled offline replay.
+3. Press **Run**. Browse **Sat Dec 5**, filter by league, and tap any result to see scoring by period. For the replay, switch to **Wed Dec 9**, open Princeton vs. Penn State, and press **Play**. No key is required for either bundled date.
 
 ## Test the SportAPI.ai integration
 
 For a private, local **Debug** build, duplicate `Config/Secrets.example.xcconfig` as `Config/Secrets.xcconfig` and set `SPORTAPI_AI_KEY` to your key. The file is Git-ignored. Alternatively, pass the key as the app's `SPORTAPI_AI_KEY` process environment variable (for example via Xcode’s local Run configuration or the simulator's `SIMCTL_CHILD_SPORTAPI_AI_KEY` environment). Prefer the process environment if you don't want the key written into a local build. Do not distribute a Debug build containing a key. Release uses offline mode; for distribution, a Cloudflare Worker should keep the key server-side.
 
-The app requests the NCAA women’s date schedule from SportAPI.ai, locates game `8246`, and uses the final and period scores as the source of truth. A successful response is cached on-device; pull down on **Scores** to explicitly refresh. There is no polling during playback. The scores screen indicates **SportAPI.ai**, **SportAPI.ai · cached**, or **Offline SportAPI.ai snapshot**. Request paths, HTTP status, and the selected game ID are logged without the key. Configured requests that fail show an error rather than silently using the bundle.
+The app requests one SportAPI.ai schedule per selected date, in Eastern Time, so late Saturday games are not lost at midnight UTC. It caches successful responses on-device by date; pull down on **Scores** to explicitly refresh. Opening games and playing the replay make no additional requests. The scores screen indicates **SportAPI.ai**, **SportAPI.ai · cached**, or **Offline SportAPI.ai snapshot**. Request paths, HTTP statuses, and game counts are logged without the key. If a configured request fails, the screen shows an error rather than silently using the bundle.
 
 ## Data sources
 
-- **SportAPI.ai** supplies the 5–3 result and the period-by-period scoring. For this game its events, play-by-play and player endpoints return no entries, and the stats endpoint has no home/away stats.
+- **SportAPI.ai** supplies all 23 December 5 scores (3 PWHL, 20 NCAA Division I), including three overtime results. The slate reports no box-score coverage or shots on goal; the game centres show the results and period scores only. All three PWHL venues are absent from the feed. For the December 9 replay, SportAPI supplies the 5–3 result and period scores but no events, play-by-play or player stats.
 - **Demo-only enrichment** from [Princeton Athletics’ official box score](https://goprincetontigers.com/sports/womens-ice-hockey/stats/2026-27/penn-state/boxscore/21796) provides goal times, scorers, assists, penalties, shots on goal and goaltending. If the official goals do not match the SportAPI period scores, the score moves only at period breaks, without invented goal times.
 - **Demo-only rosters** come from [Princeton Athletics](https://goprincetontigers.com/sports/womens-ice-hockey/roster/2026-27) and [Penn State Athletics](https://gopsusports.com/sports/womens-ice-hockey/roster/season/2026-27). This is a demonstration, not a licensed player feed for launch.
 
-The fixtures in `Data/` are independent. Run `python3 Scripts/regenerate.py enrichment` to fetch the demo-only school data, or supply `SPORTAPI_AI_KEY` in the environment and run `python3 Scripts/regenerate.py scores` to refresh the offline score snapshot.
+- **Demo-only team logos** from the [NCAA](https://www.ncaa.com/sports/icehockey-women/d1) and [PWHL](https://www.thepwhl.com/en/) cover all 46 teams. Logos are trademarks of their respective owners; inclusion in this demo does not imply endorsement or a license for release. Each mark's download URL is recorded in `Data/teams.json`.
+
+Run `python3 Scripts/regenerate.py enrichment` to fetch the demo-only school data. Supply `SPORTAPI_AI_KEY` in the environment and run `python3 Scripts/regenerate.py scores` to refresh both offline score snapshots. Run `python3 Scripts/regenerate_teams.py` to rebuild the team catalog and the logo asset catalog from the snapshots and official sources.
 
 ## Checks
 

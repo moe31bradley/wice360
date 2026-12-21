@@ -2,8 +2,11 @@ import Foundation
 import OSLog
 
 struct SportAPI {
-    private struct Response: Decodable {
-        let data: [Game]
+    struct Scores {
+        let games: [Game]
+        let source: ScoreSource
+        let teams: [Int: TeamBrand]
+        let replayEnrichment: Enrichment?
     }
 
     enum LoadError: LocalizedError {
@@ -11,7 +14,7 @@ struct SportAPI {
 
         var errorDescription: String? {
             switch self {
-            case .noGame: "SportAPI.ai did not return this finished game with period scores."
+            case .noGame: "SportAPI.ai returned no scores for this date."
             case .badStatus(let code): "SportAPI.ai returned HTTP \(code). Check your demo key and try again."
             case .noScore: "The bundled score snapshot could not be loaded."
             }
@@ -19,7 +22,6 @@ struct SportAPI {
     }
 
     private static let log = Logger(subsystem: "com.wice360.replay", category: "SportAPI")
-    private static let cacheKey = "sportapi-score-8246-v1"
     private let session: URLSession
     private let store: UserDefaults
     private let bundle: Bundle
@@ -41,18 +43,25 @@ struct SportAPI {
         #endif
     }
 
-    func load(refresh: Bool = false) async throws -> Replay {
-        let enrichment: Enrichment? = decodeResource("demo-enrichment")
+    func load(_ day: ScoreDay, refresh: Bool = false) async throws -> Scores {
+        let catalog: [TeamBrand] = decodeResource("teams") ?? []
+        let teams = Dictionary(uniqueKeysWithValues: catalog.map { ($0.id, $0) })
+        let enrichment: Enrichment? = day == .replay ? decodeResource("demo-enrichment") : nil
+        let cacheKey = "sportapi-schedule-\(day.rawValue)-v1"
         guard let key else {
-            guard let game: Game = decodeResource("sportapi-score"), game.isReplayable else {
+            guard let snapshot: ScoreSchedule = decodeResource(day.storageName),
+                  !snapshot.games(for: day).isEmpty else {
                 throw LoadError.noScore
             }
-            return Replay(game: game, enrichment: enrichment, source: .offline)
+            return Scores(games: snapshot.games(for: day), source: .offline, teams: teams, replayEnrichment: enrichment)
         }
-        if !refresh, let data = store.data(forKey: Self.cacheKey), let game = try? findGame(in: data) {
-            return Replay(game: game, enrichment: enrichment, source: .cache)
+        if !refresh, let data = store.data(forKey: cacheKey), let games = try? games(in: data, day: day) {
+            return Scores(games: games, source: .cache, teams: teams, replayEnrichment: enrichment)
         }
-        let url = URL(string: "https://sportapi.ai/api/hockey/games/date/\(Game.date)?league=ncaa-women")!
+        var components = URLComponents(string: "https://sportapi.ai/api/hockey/games/date/\(day.rawValue)")!
+        components.queryItems = [.init(name: "league", value: day.leagues),
+                                 .init(name: "tz", value: "America/New_York")]
+        let url = components.url!
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
         request.setValue(key, forHTTPHeaderField: "X-Api-Key")
         Self.log.info("GET \(url.path, privacy: .public)")
@@ -60,16 +69,16 @@ struct SportAPI {
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         Self.log.info("HTTP \(status, privacy: .public) \(url.path, privacy: .public)")
         guard status == 200 else { throw LoadError.badStatus(status) }
-        let game = try findGame(in: data)
-        Self.log.info("Loaded completed game \(game.id, privacy: .public) from SportAPI.ai")
-        store.set(data, forKey: Self.cacheKey)
-        return Replay(game: game, enrichment: enrichment, source: .api)
+        let games = try games(in: data, day: day)
+        Self.log.info("Loaded \(games.count, privacy: .public) games for \(day.rawValue, privacy: .public)")
+        store.set(data, forKey: cacheKey)
+        return Scores(games: games, source: .api, teams: teams, replayEnrichment: enrichment)
     }
 
-    private func findGame(in data: Data) throws -> Game {
-        let response = try JSONDecoder().decode(Response.self, from: data)
-        guard let game = response.data.first(where: \.isReplayable) else { throw LoadError.noGame }
-        return game
+    private func games(in data: Data, day: ScoreDay) throws -> [Game] {
+        let games = try JSONDecoder().decode(ScoreSchedule.self, from: data).games(for: day)
+        guard !games.isEmpty else { throw LoadError.noGame }
+        return games
     }
 
     private func decodeResource<T: Decodable>(_ file: String) -> T? {

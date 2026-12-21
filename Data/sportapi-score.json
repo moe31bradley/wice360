@@ -1,24 +1,42 @@
 {
-  "id": 8246,
-  "start": "2026-12-09T23:00:00Z",
-  "venue": "Hobey Baker Memorial Rink",
-  "status": "FT",
-  "home": {
-    "slug": "princeton-tigers-women",
-    "score": 3,
-    "periods": [
-      0,
-      2,
-      1
-    ]
-  },
-  "away": {
-    "slug": "penn-state-nittany-lions-women",
-    "score": 5,
-    "periods": [
-      1,
-      1,
-      3
-    ]
-  }
+  "date": "2026-12-09",
+  "data": [
+    {
+      "id": 8246,
+      "league": {
+        "id": 3,
+        "name": "NCAA Division I Women's Ice Hockey",
+        "slug": "ncaa-women"
+      },
+      "start": "2026-12-09T23:00:00Z",
+      "venue": "Hobey Baker Memorial Rink",
+      "status": "FT",
+      "home": {
+        "id": 138,
+        "name": "Princeton Tigers Women",
+        "slug": "princeton-tigers-women",
+        "abbreviation": "PRIN",
+        "score": 3,
+        "periods": [
+          0,
+          2,
+          1
+        ],
+        "shootout": null
+      },
+      "away": {
+        "id": 109,
+        "name": "Penn State Nittany Lions Women",
+        "slug": "penn-state-nittany-lions-women",
+        "abbreviation": "PSU",
+        "score": 5,
+        "periods": [
+          1,
+          1,
+          3
+        ],
+        "shootout": null
+      }
+    }
+  ]
 }
