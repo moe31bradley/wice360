@@ -245,6 +245,10 @@ struct Replay {
         "P\(period(at: seconds)) · \(remainingClock(at: seconds))"
     }
 
+    static func positionByMinute(from seconds: Double, forward: Bool) -> Double {
+        min(Double(Game.duration), max(0, seconds + (forward ? 60 : -60)))
+    }
+
     static func spokenPosition(at seconds: Double) -> String {
         guard seconds < Double(Game.duration) else { return "End of replay" }
         let remaining = Game.periodLength - Int(seconds) % Game.periodLength

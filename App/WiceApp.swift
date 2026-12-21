@@ -145,15 +145,24 @@ struct GameView: View {
                 .pickerStyle(.menu)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            Slider(value: Binding(get: { seconds }, set: { position in
-                playing = false
-                seconds = position
-            }), in: 0...Double(Game.duration), onEditingChanged: { editing in
+            Slider(value: Binding(get: { seconds }, set: seek), in: 0...Double(Game.duration), onEditingChanged: { editing in
                 if editing { playing = false }
             })
             .accessibilityLabel("Replay position, \(Replay.spokenPosition(at: seconds))")
-            .accessibilityHint("Adjusting the position pauses playback")
+            .accessibilityHint("Adjusts by one game minute and pauses playback")
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: seek(Replay.positionByMinute(from: seconds, forward: true))
+                case .decrement: seek(Replay.positionByMinute(from: seconds, forward: false))
+                @unknown default: break
+                }
+            }
         }
+    }
+
+    private func seek(_ position: Double) {
+        playing = false
+        seconds = position
     }
 
     private var timeline: some View {
