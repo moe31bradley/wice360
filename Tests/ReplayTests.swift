@@ -39,6 +39,9 @@ struct ReplayTests {
         let tied = saturday.first { $0.id == 8237 }
         precondition(tied?.statusLabel == "Final / OT" && tied?.periodLabels == ["P1", "P2", "P3", "OT"])
         precondition(tied?.home.score == 1 && tied?.away.score == 1)
+        precondition(tied?.accessibilityMatchup(away: "Away", home: "Home") == "Away 1 at Home 1, Final after overtime")
+        precondition(game.accessibilityMatchup(away: "Penn State", home: "Princeton") == "Penn State at Princeton, replay")
+        precondition(Game.spokenPeriod(0) == "Period 1" && Game.spokenPeriod(3) == "Overtime")
         precondition(tied?.hasLowerScore(.home) == false && tied?.hasLowerScore(.away) == false)
         sample["home"] = (sample["home"] as? [String: Any])?.filter { $0.key != "score" }
         let unscored = try decoder.decode(Game.self, from: JSONSerialization.data(withJSONObject: sample))
@@ -85,6 +88,13 @@ struct ReplayTests {
         precondition(replay.visibleEvents(at: 1080).map(\.player) ==
                      ["Taya MacDonald", "Angelina DiGirolamo", "Rosie Klein"])
         precondition(Replay.period(at: 1200) == 2 && Replay.remainingClock(at: 1200) == "20:00")
+        precondition(Replay.spokenPosition(at: 1199) == "Period 1, 1 second remaining")
+        precondition(Replay.spokenPosition(at: 1200) == "Period 2, 20 minutes remaining")
+        precondition(Replay.spokenPosition(at: 3600) == "End of replay")
+        precondition(Replay.positionByMinute(from: 1170.5, forward: true) == 1230.5)
+        precondition(Replay.positionByMinute(from: 1230.5, forward: false) == 1170.5)
+        precondition(Replay.positionByMinute(from: 30, forward: false) == 0)
+        precondition(Replay.positionByMinute(from: 3570, forward: true) == Double(Game.duration))
         precondition(replay.score(.away, at: 810.999) == 0)
         precondition(replay.score(.away, at: 811) == 1)
         precondition(replay.score(.home, at: 1375) == 1)
@@ -99,6 +109,14 @@ struct ReplayTests {
         precondition(periodOnly.score(.away, at: 1199) == 0)
         precondition(periodOnly.score(.away, at: 1200) == 1)
         precondition(periodOnly.score(.away, at: 3600) == 5)
+        func announcement(_ from: Double, _ to: Double, in replay: Replay) -> String? {
+            replay.playbackScore(at: to).announcement(after: replay.playbackScore(at: from),
+                                                       away: "Penn State", home: "Princeton")
+        }
+        precondition(announcement(0, 7, in: replay) == nil)
+        precondition(announcement(810.999, 811, in: replay) == "Penn State 1, Princeton 0.")
+        precondition(announcement(1199, 1200, in: periodOnly) == "Penn State 1, Princeton 0.")
+        precondition(announcement(3599, 3600, in: replay) == "Final. Penn State 5, Princeton 3.")
         precondition(enrichment.rosters["home"]?.count == 22)
         precondition(enrichment.rosters["away"]?.count == 22)
         precondition(enrichment.stats["home"]?.shots == 25)
