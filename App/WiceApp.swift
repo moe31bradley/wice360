@@ -202,7 +202,7 @@ struct GameView: View {
                     Text(team(side).name.uppercased()).font(.headline(22))
                     ForEach(enrichment.rosters[side.rawValue] ?? []) { player in
                         NavigationLink {
-                            PlayerView(team: team(side).name, player: player)
+                            PlayerView(team: team(side), league: league, player: player)
                         } label: {
                             HStack(spacing: 12) {
                                 Text("#\(player.number)").font(.caption.monospacedDigit().bold())
@@ -245,26 +245,52 @@ struct GameView: View {
 }
 
 private struct PlayerView: View {
-    let team: String
+    let team: TeamDisplay
+    let league: League
     let player: Enrichment.Player
 
     var body: some View {
-        List {
-            Section(team) {
-                LabeledContent("Number", value: player.number)
-                LabeledContent("Position", value: player.position)
-                LabeledContent("Class", value: player.year)
-                LabeledContent("Hometown", value: player.hometown)
-            }
-            Section {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                GameTopLine(league: league, backTitle: "Rosters")
+                HStack(spacing: 12) {
+                    TeamMark(team: team, size: 52)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(team.name.uppercased())
+                            .font(.system(.caption, design: .monospaced).bold())
+                        Text(player.name.uppercased())
+                            .font(.headline(30)).accessibilityAddTraits(.isHeader)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding(16)
+                .background {
+                    LinearGradient(colors: [ink, league.brandColor], startPoint: .topLeading, endPoint: .bottomTrailing)
+                    LeaguePattern(league: league)
+                }
+                .overlay(alignment: .bottom) { Rectangle().fill(league.lightColor).frame(height: 2) }
+                VStack(spacing: 0) {
+                    detail("Number", player.number)
+                    detail("Position", player.position)
+                    detail("Class", player.year)
+                    detail("Hometown", player.hometown)
+                }
+                .background(panel)
                 Text("Demo-only data from the school’s public athletics roster.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(.white.opacity(0.7))
+                    .padding(16)
             }
         }
-        .scrollContentBackground(.hidden)
+        .clipped()
+        .foregroundStyle(.white)
         .background(ink.ignoresSafeArea())
-        .navigationTitle(player.name)
-        .toolbar(.visible, for: .navigationBar)
-        .preferredColorScheme(.dark)
+        .toolbar(.hidden, for: .navigationBar)
+    }
+
+    private func detail(_ label: String, _ value: String) -> some View {
+        LabeledContent(label) { Text(value).foregroundStyle(.white.opacity(0.75)) }
+            .font(.subheadline)
+            .padding(12).padding(.horizontal, 4)
+            .overlay(alignment: .bottom) { Rectangle().fill(rule).frame(height: 1) }
     }
 }
