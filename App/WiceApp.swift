@@ -16,6 +16,7 @@ struct GameView: View {
     let teams: [Int: TeamBrand]
     let day: ScoreDay
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var tab = Tab.feed
     @State private var seconds = 0.0
     @State private var speed = 60
@@ -30,7 +31,8 @@ struct GameView: View {
                 GameTopLine(league: league)
                 GameHero(game: replay.game, teams: teams, day: day,
                          status: finished ? "Final" : "Replay",
-                         clock: finished ? nil : "P\(Replay.period(at: seconds)) · \(Replay.remainingClock(at: seconds)) left") {
+                         clock: finished ? nil : "P\(Replay.period(at: seconds)) · \(Replay.remainingClock(at: seconds)) left",
+                         spokenClock: Replay.spokenPosition(at: seconds)) {
                     replay.score($0, at: seconds)
                 }
                 VStack(alignment: .leading, spacing: 16) {
@@ -63,8 +65,17 @@ struct GameView: View {
                 guard !Task.isCancelled, playing, scenePhase == .active else { return }
                 let now = clock.now
                 let elapsed = previous.duration(to: now).components
+                let oldSeconds = seconds
                 seconds = min(Double(Game.duration), seconds + Double(speed) *
                     (Double(elapsed.seconds) + Double(elapsed.attoseconds) / 1e18))
+                if UIAccessibility.isVoiceOverRunning {
+                    let before = replay.playbackScore(at: oldSeconds)
+                    let after = replay.playbackScore(at: seconds)
+                    if let message = after.announcement(after: before, away: team(.away).spokenName,
+                                                       home: team(.home).spokenName) {
+                        AccessibilityNotification.Announcement(message).post()
+                    }
+                }
                 previous = now
             }
             if finished { playing = false }
@@ -76,15 +87,20 @@ struct GameView: View {
     }
 
     private var tabs: some View {
-        HStack(spacing: 1) {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 1))
+            : AnyLayout(HStackLayout(spacing: 1))
+        return layout {
             ForEach(Tab.allCases, id: \.self) { option in
                 Button {
                     tab = option
                 } label: {
-                    Text(option.rawValue.uppercased()).font(.headline(16))
+                    Text(option.rawValue.uppercased()).displayFont(16, relativeTo: .subheadline)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 4).padding(.vertical, 5)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .foregroundStyle(tab == option ? ink : .white)
                         .background(tab == option ? league.lightColor : panel)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(tab == option ? .isSelected : [])
@@ -95,7 +111,9 @@ struct GameView: View {
 
     private var controls: some View {
         VStack(spacing: 8) {
-            HStack {
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+                : AnyLayout(HStackLayout())
+            layout {
                 Button {
                     if finished { seconds = 0 }
                     playing.toggle()
@@ -105,6 +123,7 @@ struct GameView: View {
                         .font(.subheadline.weight(.bold))
                         .padding(.horizontal, 12).frame(minHeight: 44)
                         .background(liveRed)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 Button {
@@ -115,23 +134,32 @@ struct GameView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Restart")
-                Spacer()
-                Picker("Replay speed", selection: $speed) {
-                    ForEach([1, 10, 60, 120], id: \.self) { Text("\($0)×").tag($0) }
+                if !typeSize.isAccessibilitySize { Spacer() }
+                Picker(selection: $speed) {
+                    ForEach([1, 10, 60, 120], id: \.self) { rate in
+                        Text("\(rate)×").accessibilityLabel("\(rate) times speed").tag(rate)
+                    }
+                } label: {
+                    Text("Replay speed")
                 }
                 .pickerStyle(.menu)
             }
-            Slider(value: $seconds, in: 0...Double(Game.duration), onEditingChanged: { editing in
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Slider(value: Binding(get: { seconds }, set: { position in
+                playing = false
+                seconds = position
+            }), in: 0...Double(Game.duration), onEditingChanged: { editing in
                 if editing { playing = false }
             })
-            .accessibilityLabel("Replay position")
+            .accessibilityLabel("Replay position, \(Replay.spokenPosition(at: seconds))")
+            .accessibilityHint("Adjusting the position pauses playback")
         }
     }
 
     private var timeline: some View {
         let visibleEvents = replay.visibleEvents(at: seconds)
         return VStack(alignment: .leading, spacing: 10) {
-            Text("GAME TIMELINE").font(.headline(23)).accessibilityAddTraits(.isHeader)
+            Text("GAME TIMELINE").displayFont(23, relativeTo: .title3).accessibilityAddTraits(.isHeader)
             if !replay.usesOfficialGoalTimes {
                 Text("Scoring updates at the end of each period.")
                     .font(.subheadline).foregroundStyle(.white.opacity(0.75))
@@ -140,7 +168,9 @@ struct GameView: View {
                     .font(.subheadline).foregroundStyle(.white.opacity(0.75))
             }
             ForEach(visibleEvents) { event in
-                HStack(alignment: .top, spacing: 10) {
+                let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                    : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
+                layout {
                     Image(systemName: event.kind == .goal ? "hockey.puck.fill" : "exclamationmark.circle")
                         .foregroundStyle(event.kind == .goal ? league.lightColor : .orange)
                         .frame(width: 25)
@@ -148,6 +178,7 @@ struct GameView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("\(event.kind == .goal ? "GOAL" : "PENALTY")  /  \(team(event.side).code)")
                             .font(.caption2.weight(.black)).tracking(0.8)
+                            .accessibilityLabel("\(event.kind == .goal ? "Goal" : "Penalty"), \(team(event.side).spokenName)")
                         Text(event.player).font(.subheadline.weight(.bold))
                         Text(event.detail).font(.caption).foregroundStyle(.white.opacity(0.75))
                         if !event.assists.isEmpty {
@@ -155,15 +186,18 @@ struct GameView: View {
                                 .font(.caption).foregroundStyle(.white.opacity(0.75))
                         }
                     }
-                    Spacer(minLength: 4)
+                    if !typeSize.isAccessibilitySize { Spacer(minLength: 4) }
                     Text("P\(event.period) · \(Replay.remainingClock(at: event.seconds)) left")
                         .font(.caption2.monospacedDigit().weight(.bold)).foregroundStyle(.white.opacity(0.75))
+                        .accessibilityLabel(Replay.spokenPosition(at: event.seconds))
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(12)
                 .background(panel)
                 .overlay(alignment: .leading) {
                     Rectangle().fill(event.kind == .goal ? league.lightColor : .orange).frame(width: 2)
                 }
+                .accessibilityElement(children: .combine)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -171,7 +205,7 @@ struct GameView: View {
 
     private var boxScore: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("FINAL BOX SCORE").font(.headline(23)).accessibilityAddTraits(.isHeader)
+            Text("FINAL BOX SCORE").displayFont(23, relativeTo: .title3).accessibilityAddTraits(.isHeader)
             Text("Full-game totals · contains spoilers").font(.caption).foregroundStyle(.white.opacity(0.75))
             PeriodTable(game: replay.game, teams: teams, includeShots: replay.enrichment != nil) { side in
                 replay.enrichment?.stats[side.rawValue]?.shots
@@ -199,21 +233,23 @@ struct GameView: View {
         VStack(alignment: .leading, spacing: 14) {
             if let enrichment = replay.enrichment {
                 ForEach(Side.allCases, id: \.self) { side in
-                    Text(team(side).name.uppercased()).font(.headline(22))
+                    Text(team(side).name.uppercased()).displayFont(22, relativeTo: .title3)
+                        .accessibilityAddTraits(.isHeader)
                     ForEach(enrichment.rosters[side.rawValue] ?? []) { player in
                         NavigationLink {
                             PlayerView(team: team(side).name, player: player)
                         } label: {
                             HStack(spacing: 12) {
                                 Text("#\(player.number)").font(.caption.monospacedDigit().bold())
-                                    .foregroundStyle(league.lightColor).frame(width: 38)
+                                    .foregroundStyle(league.lightColor).fixedSize()
+                                    .accessibilityLabel("Number \(player.number)")
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(player.name).font(.subheadline.bold())
                                     Text("\(player.position) · \(player.year)")
                                         .font(.caption).foregroundStyle(.white.opacity(0.75))
                                 }
                                 Spacer()
-                                Image(systemName: "chevron.right").font(.caption)
+                                Image(systemName: "chevron.right").font(.caption).accessibilityHidden(true)
                             }
                             .padding(12).background(panel)
                         }
