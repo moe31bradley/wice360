@@ -19,12 +19,32 @@ struct ReplayTests {
         precondition(saturday.filter { $0.league.slug == .ncaa }.count == 20)
         precondition(day.games(for: .replay).isEmpty)
         precondition(saturday.contains { $0.start.hasPrefix("2026-12-06") })
+        precondition(saturday.allSatisfy { $0.easternStartTime != nil })
+        precondition(saturday.filter { $0.league.slug == .pwhl }.compactMap(\.easternStartTime)
+                     == ["3:00 PM ET", "7:00 PM ET", "7:00 PM ET"])
+
+        let payload = try JSONSerialization.jsonObject(with: fixture("sportapi-dec5")) as? [String: Any]
+        var sample = (payload?["data"] as? [[String: Any]])?.first ?? [:]
+        sample["start"] = "2026-07-05T23:15:00.000Z"
+        let summer = try decoder.decode(Game.self, from: JSONSerialization.data(withJSONObject: sample))
+        precondition(summer.easternStartTime == "7:15 PM ET")
+        for invalidStart in ["", "not a timestamp"] {
+            sample["start"] = invalidStart
+            let invalidGame = try decoder.decode(Game.self, from: JSONSerialization.data(withJSONObject: sample))
+            precondition(invalidGame.easternStartTime == nil)
+        }
+
+        precondition(game.hasLowerScore(.home) && !game.hasLowerScore(.away))
         let tied = saturday.first { $0.id == 8237 }
         precondition(tied?.statusLabel == "Final / OT" && tied?.periodLabels == ["P1", "P2", "P3", "OT"])
         precondition(tied?.home.score == 1 && tied?.away.score == 1)
         precondition(tied?.accessibilityMatchup(away: "Away", home: "Home") == "Away 1 at Home 1, Final after overtime")
         precondition(game.accessibilityMatchup(away: "Penn State", home: "Princeton") == "Penn State at Princeton, replay")
         precondition(Game.spokenPeriod(0) == "Period 1" && Game.spokenPeriod(3) == "Overtime")
+        precondition(tied?.hasLowerScore(.home) == false && tied?.hasLowerScore(.away) == false)
+        sample["home"] = (sample["home"] as? [String: Any])?.filter { $0.key != "score" }
+        let unscored = try decoder.decode(Game.self, from: JSONSerialization.data(withJSONObject: sample))
+        precondition(!unscored.hasLowerScore(.away) && !unscored.hasLowerScore(.home))
         let brandIDs = Set(brands.map(\.id))
         precondition(brandIDs.count == 46 && brandIDs.count == brands.count)
         precondition((saturday + [game]).allSatisfy {
@@ -44,6 +64,8 @@ struct ReplayTests {
         precondition(firstPenalty.count == 1 && firstPenalty[0].player == "Rosie Klein")
         precondition(Replay.remainingClock(at: firstPenalty[0].seconds) == "19:53")
         precondition(Replay.period(at: 1080) == 1 && Replay.remainingClock(at: 1080) == "02:00")
+        precondition(Replay.periodClock(at: 1080) == "P1 · 02:00")
+        precondition(Replay.periodClock(at: firstPenalty[0].seconds) == "P1 · 19:53")
         precondition(replay.visibleEvents(at: 1080).map(\.player) ==
                      ["Taya MacDonald", "Angelina DiGirolamo", "Rosie Klein"])
         precondition(Replay.period(at: 1200) == 2 && Replay.remainingClock(at: 1200) == "20:00")

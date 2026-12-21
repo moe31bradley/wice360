@@ -80,6 +80,7 @@ struct TeamMark: View {
     let team: TeamDisplay
     let size: CGFloat
     var onDarkBackground = false
+    var isFinalHero = false
 
     var body: some View {
         Group {
@@ -87,15 +88,15 @@ struct TeamMark: View {
                 Image(brand.logoAsset)
                     .resizable().scaledToFit()
                     .padding(size * 0.09)
-                    .shadow(color: onDarkBackground ? .white.opacity(0.65) : .clear,
-                            radius: size * 0.025)
+                    .shadow(color: onDarkBackground ? .white.opacity(isFinalHero ? 0.22 : 0.65) : .clear,
+                            radius: size * (isFinalHero ? 0.015 : 0.025))
             } else {
                 Text(team.code)
                     .font(.system(size: size * 0.27, weight: .black).width(.condensed))
                     .foregroundStyle(onDarkBackground ? .white : ink)
             }
         }
-        .frame(width: size, height: size)
+        .frame(width: isFinalHero ? size * 1.23 : size, height: size)
         .accessibilityHidden(true)
     }
 }
@@ -125,9 +126,6 @@ struct ScoresView: View {
                             if !typeSize.isAccessibilitySize { ticker(snapshot) }
                         }
                         groups(snapshot)
-                        Text("Scores: \(snapshot.source.rawValue)")
-                            .font(.caption).foregroundStyle(ink.opacity(0.65))
-                            .frame(maxWidth: .infinity, alignment: .leading).padding(16)
                     } else if errors[day] == nil {
                         ProgressView("Loading scores").padding(36)
                     }
@@ -173,6 +171,10 @@ struct ScoresView: View {
                 .displayFont(41, relativeTo: .largeTitle).accessibilityAddTraits(.isHeader)
             Text(day.fullDate.uppercased())
                 .font(.system(.caption2, design: .monospaced).bold()).tracking(0.9)
+            if let source = scores[day]?.source {
+                Text("Scores: \(source.rawValue)")
+                    .font(.caption).foregroundStyle(.white.opacity(0.8))
+            }
         }
         .padding(16)
         .foregroundStyle(.white)
@@ -216,27 +218,34 @@ struct ScoresView: View {
     }
 
     private func ticker(_ snapshot: SportAPI.Scores) -> some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 0) {
-                ForEach(snapshot.games.filter { filter == nil || $0.league.slug == filter }
-                    .sorted { ($0.league.slug == .pwhl ? 0 : 1, $0.start, $0.id)
-                        < ($1.league.slug == .pwhl ? 0 : 1, $1.start, $1.id) }) { game in
-                    gameLink(game, snapshot: snapshot) {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(game.statusLabel.uppercased())
-                                .font(.system(.caption2, design: .monospaced).bold())
-                                .foregroundStyle(game.statusLabel == "Live" ? liveRed : game.league.slug.brandColor)
-                            compactLine(.away, game, snapshot.teams)
-                            compactLine(.home, game, snapshot.teams)
-                        }
-                        .padding(.horizontal, 11).padding(.vertical, 7)
-                        .frame(width: 104)
-                        .overlay(alignment: .trailing) { Rectangle().fill(rule).frame(width: 1) }
+        let games = snapshot.games.filter { filter == nil || $0.league.slug == filter }
+            .sorted { ($0.league.slug == .pwhl ? 0 : 1, $0.start, $0.id)
+                < ($1.league.slug == .pwhl ? 0 : 1, $1.start, $1.id) }
+        let fillsWidth = games.count <= 3
+        let tiles = HStack(spacing: 0) {
+            ForEach(games) { game in
+                gameLink(game, snapshot: snapshot) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(game.statusLabel.uppercased())
+                            .font(.system(.caption2, design: .monospaced).bold())
+                            .foregroundStyle(game.statusLabel == "Live" ? liveRed : game.league.slug.brandColor)
+                        compactLine(.away, game, snapshot.teams)
+                        compactLine(.home, game, snapshot.teams)
                     }
+                    .padding(.horizontal, 11).padding(.vertical, 7)
+                    .frame(minWidth: fillsWidth ? 0 : 104, maxWidth: fillsWidth ? .infinity : 104)
+                    .overlay(alignment: .trailing) { Rectangle().fill(rule).frame(width: 1) }
                 }
             }
         }
-        .scrollIndicators(.hidden)
+        return Group {
+            if fillsWidth {
+                tiles
+            } else {
+                ScrollView(.horizontal) { tiles }
+                    .scrollIndicators(.hidden)
+            }
+        }
         .background(.white)
         .overlay(alignment: .bottom) { Rectangle().fill(rule).frame(height: 1) }
         .accessibilityHidden(true)
@@ -298,9 +307,8 @@ struct ScoresView: View {
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 4)
                         if !game.isReplayable, let score = game[side].score {
-                            let won = score > (game[side == .home ? .away : .home].score ?? score)
                             Text(score, format: .number).monospacedDigit().displayFont(20)
-                                .foregroundStyle(won ? ink : ink.opacity(0.67))
+                                .foregroundStyle(ink.opacity(game.hasLowerScore(side) ? 0.67 : 1))
                         } else if !game.isReplayable {
                             Text("–").displayFont(20)
                         }
@@ -308,17 +316,19 @@ struct ScoresView: View {
                 }
             }
             if !typeSize.isAccessibilitySize { Rectangle().fill(rule).frame(width: 1) }
-            let detailLayout = typeSize.isAccessibilitySize ? AnyLayout(HStackLayout(spacing: 6))
-                : AnyLayout(VStackLayout(alignment: .trailing, spacing: 4))
-            detailLayout {
+            VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 4) {
                 Text(game.isReplayable ? "REPLAY" : game.statusLabel.uppercased())
                     .font(.system(.caption2, design: .monospaced).bold())
                     .foregroundStyle(game.isReplayable || game.statusLabel == "Live" ? liveRed : ink)
-                Image(systemName: "arrow.up.right")
-                    .font(.caption2.bold()).foregroundStyle(ink.opacity(0.62))
-                    .accessibilityHidden(true)
+                if let time = game.easternStartTime {
+                    Text(time).font(.caption2.monospacedDigit())
+                        .foregroundStyle(ink.opacity(0.72))
+                }
             }
-            .frame(width: typeSize.isAccessibilitySize ? nil : 66, alignment: .trailing)
+            .frame(minWidth: typeSize.isAccessibilitySize ? nil : 66, alignment: .trailing)
+            Image(systemName: "chevron.right")
+                .font(.caption2.bold()).foregroundStyle(ink.opacity(0.62))
+                .accessibilityHidden(true)
         }
         .padding(.horizontal, 16).padding(.vertical, 6)
         .background(.white)
@@ -338,9 +348,14 @@ struct ScoresView: View {
             label()
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(game.accessibilityMatchup(away: TeamDisplay(team: game.away, brand: snapshot.teams[game.away.id]).spokenName,
-                                                     home: TeamDisplay(team: game.home, brand: snapshot.teams[game.home.id]).spokenName))
+        .accessibilityLabel(matchupLabel(game, teams: snapshot.teams))
         .accessibilityHint(game.isReplayable ? "Opens the replay" : "Opens the game centre")
+    }
+
+    private func matchupLabel(_ game: Game, teams: [Int: TeamBrand]) -> String {
+        let matchup = game.accessibilityMatchup(away: TeamDisplay(team: game.away, brand: teams[game.away.id]).spokenName,
+                                                home: TeamDisplay(team: game.home, brand: teams[game.home.id]).spokenName)
+        return game.easternStartTime.map { "\(matchup), \($0)" } ?? matchup
     }
 
     private func load(_ day: ScoreDay, refresh: Bool = false) async {
@@ -393,6 +408,12 @@ struct GameHero: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var league: League { game.league.slug }
+    private var isFinalGameCentre: Bool { !game.isReplayable }
+    private var dateLine: String {
+        let date = day.fullDate.uppercased()
+        guard isFinalGameCentre, let time = game.easternStartTime else { return date }
+        return "\(date) · \(time)"
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -407,7 +428,7 @@ struct GameHero: View {
                     .background(clock != nil || status == "Live" ? liveRed : league.brandColor)
                     .accessibilityLabel(clock == nil && status == game.statusLabel ? game.spokenStatus : status)
             }
-            Text(day.fullDate.uppercased())
+            Text(dateLine)
                 .font(.system(.caption2, design: .monospaced).bold()).tracking(0.7)
             let teamLayout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 1))
                 : AnyLayout(HStackLayout(spacing: 0))
@@ -423,7 +444,7 @@ struct GameHero: View {
                     .accessibilityLabel(spokenClock ?? clock)
                     .frame(maxWidth: .infinity, alignment: .center)
             }
-            if let venue = game.venue {
+            if !isFinalGameCentre, let venue = game.venue {
                 Text(venue).font(.caption).foregroundStyle(.white.opacity(0.78))
             }
         }
@@ -445,8 +466,8 @@ struct GameHero: View {
         let compact = typeSize.isAccessibilitySize
         return VStack(alignment: compact ? .leading : .center, spacing: 5) {
             if !compact {
-                TeamMark(team: team, size: 65, onDarkBackground: true)
-                heroScore(score)
+                TeamMark(team: team, size: 65, onDarkBackground: true, isFinalHero: isFinalGameCentre)
+                heroScore(score, side: side)
             }
             VStack(alignment: compact ? .leading : .center, spacing: 5) {
                 Text(team.name.uppercased())
@@ -457,10 +478,10 @@ struct GameHero: View {
                     .foregroundStyle(.white.opacity(0.82))
                 if compact {
                     HStack(spacing: 8) {
-                        TeamMark(team: team, size: 37, onDarkBackground: true)
+                        TeamMark(team: team, size: 37, onDarkBackground: true, isFinalHero: isFinalGameCentre)
                         roleLabel
                         Spacer(minLength: 0)
-                        heroScore(score)
+                        heroScore(score, side: side)
                     }
                 } else {
                     roleLabel
@@ -478,9 +499,10 @@ struct GameHero: View {
         .accessibilityLabel("\(team.spokenName), \(role.lowercased()), \(score.map(String.init) ?? "score unavailable")")
     }
 
-    private func heroScore(_ score: Int?) -> some View {
+    private func heroScore(_ score: Int?, side: Side) -> some View {
         Text(score.map(String.init) ?? "–").monospacedDigit()
             .displayFont(typeSize.isAccessibilitySize ? 32 : 53, relativeTo: .title)
+            .foregroundStyle(.white.opacity(isFinalGameCentre && game.hasLowerScore(side) ? 0.72 : 1))
             .fixedSize()
     }
 }
@@ -559,7 +581,10 @@ struct PeriodTable: View {
                         Text(values.indices.contains(index) ? String(values[index]) : "–")
                     }
                     if showShootout { Text(game[side].shootout.map(String.init) ?? "–") }
-                    Text(game[side].score.map(String.init) ?? "–").foregroundStyle(game.league.slug.lightColor)
+                    Text(game[side].score.map(String.init) ?? "–")
+                        .foregroundStyle(game.league.slug.lightColor.opacity(
+                            !game.isReplayable && game.hasLowerScore(side) ? 0.72 : 1
+                        ))
                     if includeShots { Text(shots(side).map(String.init) ?? "–") }
                 }
             }
@@ -582,6 +607,7 @@ struct FinalGameView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     Text("SCORING BY PERIOD").displayFont(23, relativeTo: .title3).accessibilityAddTraits(.isHeader)
                     PeriodTable(game: game, teams: teams)
+                    boxScoreNote
                     Text("Scores: \(source.rawValue)").font(.caption).foregroundStyle(.white.opacity(0.7))
                 }
                 .padding(16).frame(maxWidth: .infinity, alignment: .leading)
@@ -592,5 +618,25 @@ struct FinalGameView: View {
         .foregroundStyle(.white)
         .background(ink.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
+    }
+
+    private var boxScoreNote: some View {
+        let venue = game.venue?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return VStack(alignment: .leading, spacing: 6) {
+            Text("BOX SCORE DETAILS").displayFont(18).accessibilityAddTraits(.isHeader)
+            if let venue, !venue.isEmpty {
+                Text("Venue: \(venue)").font(.subheadline.bold())
+            } else {
+                Text("Venue unavailable in the feed.").font(.subheadline)
+            }
+            Text("SportAPI.ai doesn’t provide goal scorers, shots on goal, or penalties for this game.")
+                .font(.subheadline).foregroundStyle(.white.opacity(0.78))
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(ink)
+        .overlay(alignment: .leading) {
+            Rectangle().fill(game.league.slug.lightColor).frame(width: 2)
+        }
     }
 }

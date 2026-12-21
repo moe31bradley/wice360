@@ -31,7 +31,7 @@ struct GameView: View {
                 GameTopLine(league: league)
                 GameHero(game: replay.game, teams: teams, day: day,
                          status: finished ? "Final" : "Replay",
-                         clock: finished ? nil : "P\(Replay.period(at: seconds)) · \(Replay.remainingClock(at: seconds)) left",
+                         clock: finished ? nil : Replay.periodClock(at: seconds),
                          spokenClock: Replay.spokenPosition(at: seconds)) {
                     replay.score($0, at: seconds)
                 }
@@ -187,7 +187,7 @@ struct GameView: View {
                         }
                     }
                     if !typeSize.isAccessibilitySize { Spacer(minLength: 4) }
-                    Text("P\(event.period) · \(Replay.remainingClock(at: event.seconds)) left")
+                    Text(Replay.periodClock(at: event.seconds))
                         .font(.caption2.monospacedDigit().weight(.bold)).foregroundStyle(.white.opacity(0.75))
                         .accessibilityLabel(Replay.spokenPosition(at: event.seconds))
                 }
