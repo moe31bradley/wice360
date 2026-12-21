@@ -199,4 +199,8 @@ struct Replay {
         let remaining = Game.periodLength - Int(seconds) % Game.periodLength
         return String(format: "%02d:%02d", remaining / 60, remaining % 60)
     }
+
+    static func periodClock(at seconds: Double) -> String {
+        "P\(period(at: seconds)) · \(remainingClock(at: seconds))"
+    }
 }
