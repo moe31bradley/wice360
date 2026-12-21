@@ -58,7 +58,7 @@ struct SportAPI {
         guard let key else { return try savedScores(day) }
         var components = URLComponents(string: "https://sportapi.ai/api/hockey/games/date/\(day.rawValue)")!
         components.queryItems = [.init(name: "league", value: day.leagues),
-                                 .init(name: "tz", value: "America/New_York")]
+                                 .init(name: "tz", value: ScoreDay.easternTimeZone.identifier)]
         let url = components.url!
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 15)
         request.setValue(key, forHTTPHeaderField: "X-Api-Key")
