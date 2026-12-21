@@ -114,6 +114,7 @@ struct ScoresView: View {
     @State private var filter: League?
     @State private var scores: [ScoreDay: SportAPI.Scores] = [:]
     @State private var errors: [ScoreDay: String] = [:]
+    @State private var loads: [ScoreDay: Task<Void, Never>] = [:]
     private let api = SportAPI()
 
     var body: some View {
@@ -125,6 +126,7 @@ struct ScoresView: View {
                         day = selection
                         filter = nil
                     }
+                    scoreStatus
                     if let snapshot = scores[day] {
                         if day == .saturday {
                             let leagues = League.allCases.filter { $0 != .sdhl || snapshot.sdhl != nil }
@@ -133,16 +135,6 @@ struct ScoresView: View {
                             ticker(snapshot)
                         }
                         groups(snapshot)
-                    } else if errors[day] == nil {
-                        ProgressView("Loading scores").padding(36)
-                    }
-                    if let error = errors[day] {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(error).font(.subheadline)
-                            Button("Retry") { Task { await load(day, refresh: true) } }
-                                .font(.caption.bold()).foregroundStyle(liveRed)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading).padding(16)
                     }
                 }
             }
@@ -155,9 +147,35 @@ struct ScoresView: View {
                 if api.key != nil { await load(day, refresh: true) }
             }
             .task(id: day) {
-                let selectedDay = day
-                if scores[selectedDay] == nil { await load(selectedDay) }
+                await load(day)
             }
+        }
+    }
+
+    @ViewBuilder
+    private var scoreStatus: some View {
+        let snapshot = scores[day]
+        let error = errors[day]
+        let isLoading = loads[day] != nil
+        if error != nil || isLoading {
+            VStack(alignment: .leading, spacing: 6) {
+                if isLoading {
+                    ProgressView(snapshot == nil ? "Loading scores" : "Checking for updated scores")
+                        .tint(ink)
+                } else if let error {
+                    Text(error)
+                    Button("Retry") {
+                        let selectedDay = day
+                        Task { await load(selectedDay, refresh: true) }
+                    }
+                    .fontWeight(.bold).foregroundStyle(liveRed)
+                }
+            }
+            .environment(\.colorScheme, .light)
+            .font(.caption)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
         }
     }
 
@@ -362,15 +380,26 @@ struct ScoresView: View {
     }
 
     private func load(_ day: ScoreDay, refresh: Bool = false) async {
-        do {
-            let response = try await api.load(day, refresh: refresh)
-            guard !Task.isCancelled else { return }
-            scores[day] = response
-            errors[day] = nil
-        } catch {
-            guard !Task.isCancelled else { return }
-            errors[day] = error.localizedDescription
+        if let pending = loads[day] {
+            await pending.value
+            return
         }
+        if !refresh, scores[day] != nil || errors[day] != nil { return }
+        errors[day] = nil
+        if scores[day] == nil { scores[day] = try? api.savedScores(day) }
+        if let snapshot = scores[day], api.key == nil || (!refresh && snapshot.source == .cache) { return }
+        let pending = Task { @MainActor in
+            defer { loads[day] = nil }
+            do {
+                scores[day] = try await api.fetch(day)
+            } catch {
+                scores[day] = (try? api.savedScores(day)) ?? scores[day]
+                errors[day] = api.key == nil ? error.localizedDescription :
+                    "Couldn’t update scores. \(error.localizedDescription)"
+            }
+        }
+        loads[day] = pending
+        await pending.value
     }
 }
 
