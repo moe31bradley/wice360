@@ -1,0 +1,24 @@
+{
+  "id": 8246,
+  "start": "2026-12-09T23:00:00Z",
+  "venue": "Hobey Baker Memorial Rink",
+  "status": "FT",
+  "home": {
+    "slug": "princeton-tigers-women",
+    "score": 3,
+    "periods": [
+      0,
+      2,
+      1
+    ]
+  },
+  "away": {
+    "slug": "penn-state-nittany-lions-women",
+    "score": 5,
+    "periods": [
+      1,
+      1,
+      3
+    ]
+  }
+}
