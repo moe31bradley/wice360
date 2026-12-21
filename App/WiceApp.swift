@@ -16,6 +16,7 @@ struct GameView: View {
     let teams: [Int: TeamBrand]
     let day: ScoreDay
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage private var savedSeconds: Double
     @State private var tab = Tab.feed
     @State private var seconds = 0.0
@@ -39,10 +40,12 @@ struct GameView: View {
         VStack(spacing: 0) {
             GameTopLine(league: league)
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
+                LazyVStack(alignment: .leading, spacing: 0,
+                           pinnedViews: typeSize.isAccessibilitySize ? [] : [.sectionHeaders]) {
                     GameHero(game: replay.game, teams: teams, day: day,
                              status: finished ? "Final" : "Replay",
-                             clock: finished ? nil : Replay.periodClock(at: seconds)) {
+                             clock: finished ? nil : Replay.periodClock(at: seconds),
+                             spokenClock: Replay.spokenPosition(at: seconds)) {
                         replay.score($0, at: seconds)
                     }
                     Section {
@@ -86,8 +89,19 @@ struct GameView: View {
                 guard !Task.isCancelled, playing, scenePhase == .active else { return }
                 let now = clock.now
                 let elapsed = previous.duration(to: now).components
+                let oldSeconds = seconds
                 seconds = min(Double(Game.duration), seconds + Double(speed) *
                     (Double(elapsed.seconds) + Double(elapsed.attoseconds) / 1e18))
+                if UIAccessibility.isVoiceOverRunning {
+                    let before = replay.playbackScore(at: oldSeconds)
+                    let after = replay.playbackScore(at: seconds)
+                    if let message = after.announcement(after: before, away: team(.away).spokenName,
+                                                       home: team(.home).spokenName) {
+                        var announcement = AttributedString(message)
+                        announcement.accessibilitySpeechAnnouncementPriority = .low
+                        AccessibilityNotification.Announcement(announcement).post()
+                    }
+                }
                 previous = now
             }
             if finished { pauseAndSave() }
@@ -104,15 +118,20 @@ struct GameView: View {
     }
 
     private var tabs: some View {
-        HStack(spacing: 1) {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 1))
+            : AnyLayout(HStackLayout(spacing: 1))
+        return layout {
             ForEach(Tab.allCases, id: \.self) { option in
                 Button {
                     tab = option
                 } label: {
-                    Text(option.rawValue.uppercased()).font(.headline(16))
+                    Text(option.rawValue.uppercased()).displayFont(16, relativeTo: .subheadline)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 4).padding(.vertical, 5)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .foregroundStyle(tab == option ? ink : .white)
                         .background(tab == option ? league.lightColor : panel)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(tab == option ? .isSelected : [])
@@ -123,52 +142,59 @@ struct GameView: View {
 
     private var controls: some View {
         VStack(spacing: 8) {
-            HStack {
-                Text("\(team(.away).code) \(replay.score(.away, at: seconds)) – \(replay.score(.home, at: seconds)) \(team(.home).code)")
-                Spacer(minLength: 8)
-                Text(finished ? "Final" : Replay.periodClock(at: seconds))
-                    .foregroundStyle(.white.opacity(0.75))
-            }
-            .font(.subheadline.weight(.bold).monospacedDigit())
-            .accessibilityElement(children: .combine)
-            HStack {
-                Button {
-                    if finished { rewind() }
-                    if playing { pauseAndSave() } else { playing = true }
-                } label: {
-                    Label(finished ? "Replay" : playing ? "Pause" : "Play",
-                          systemImage: finished ? "arrow.counterclockwise" : playing ? "pause.fill" : "play.fill")
-                        .font(.subheadline.weight(.bold))
-                        .padding(.horizontal, 12).frame(minHeight: 44)
-                        .background(liveRed)
+            scoreLine
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+                : AnyLayout(HStackLayout())
+            layout {
+                HStack {
+                    Button {
+                        if finished { rewind() }
+                        if playing { pauseAndSave() } else { playing = true }
+                    } label: {
+                        Label(finished ? "Replay" : playing ? "Pause" : "Play",
+                              systemImage: finished ? "arrow.counterclockwise" : playing ? "pause.fill" : "play.fill")
+                            .font(.subheadline.weight(.bold))
+                            .padding(.horizontal, 12).frame(minHeight: 44)
+                            .background(liveRed)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    Button {
+                        rewind()
+                    } label: {
+                        Image(systemName: "backward.end.fill").frame(width: 44, height: 44).background(panel)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Restart")
                 }
-                .buttonStyle(.plain)
-                Button {
-                    rewind()
+                if !typeSize.isAccessibilitySize { Spacer() }
+                Picker(selection: $speed) {
+                    ForEach([1, 10, 60, 120], id: \.self) { rate in
+                        Text("\(rate)×").accessibilityLabel("\(rate) times speed").tag(rate)
+                    }
                 } label: {
-                    Image(systemName: "backward.end.fill").frame(width: 44, height: 44).background(panel)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Restart")
-                Spacer()
-                Picker("Replay speed", selection: $speed) {
-                    ForEach([1, 10, 60, 120], id: \.self) { Text("\($0)×").tag($0) }
+                    Text("Replay speed")
                 }
                 .pickerStyle(.menu)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             replaySlider
         }
     }
 
     private var replaySlider: some View {
         let duration = Double(Game.duration)
-        let position = Binding(get: { seconds }, set: { position in
-            playing = false
-            seconds = position
-            savedSeconds = position
-        })
+        let position = Binding(get: { seconds }, set: seek)
         let slider = Slider(value: position, in: 0...duration)
-            .accessibilityLabel("Replay position")
+            .accessibilityLabel("Replay position, \(Replay.spokenPosition(at: seconds))")
+            .accessibilityHint("Adjusts by one game minute and pauses playback")
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: seek(Replay.positionByMinute(from: seconds, forward: true))
+                case .decrement: seek(Replay.positionByMinute(from: seconds, forward: false))
+                @unknown default: break
+                }
+            }
         return slider
             .overlay {
                 GeometryReader { geometry in
@@ -198,6 +224,28 @@ struct GameView: View {
             }
     }
 
+    private var scoreLine: some View {
+        let away = replay.score(.away, at: seconds)
+        let home = replay.score(.home, at: seconds)
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+            : AnyLayout(HStackLayout())
+        return layout {
+            Text("\(team(.away).code) \(away) – \(home) \(team(.home).code)")
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
+            Text(finished ? "Final" : Replay.periodClock(at: seconds))
+                .foregroundStyle(.white.opacity(0.75))
+        }
+        .font(.subheadline.weight(.bold).monospacedDigit())
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(team(.away).spokenName) \(away), \(team(.home).spokenName) \(home), \(finished ? "Final" : Replay.spokenPosition(at: seconds))")
+    }
+
+    private func seek(_ position: Double) {
+        seconds = position
+        pauseAndSave()
+    }
+
     private func rewind() {
         seconds = 0
         revealedFinalBoxScore = false
@@ -207,7 +255,7 @@ struct GameView: View {
     private var timeline: some View {
         let visibleEvents = replay.visibleEvents(at: seconds)
         return VStack(alignment: .leading, spacing: 10) {
-            Text("GAME TIMELINE").font(.headline(23)).accessibilityAddTraits(.isHeader)
+            Text("GAME TIMELINE").displayFont(23, relativeTo: .title3).accessibilityAddTraits(.isHeader)
             if !replay.usesOfficialGoalTimes {
                 Text("Scoring updates at the end of each period.")
                     .font(.subheadline).foregroundStyle(.white.opacity(0.75))
@@ -216,7 +264,9 @@ struct GameView: View {
                     .font(.subheadline).foregroundStyle(.white.opacity(0.75))
             }
             ForEach(visibleEvents) { event in
-                HStack(alignment: .top, spacing: 10) {
+                let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                    : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
+                layout {
                     Image(systemName: event.kind == .goal ? "hockey.puck.fill" : "exclamationmark.circle")
                         .foregroundStyle(event.kind == .goal ? league.lightColor : .orange)
                         .frame(width: 25)
@@ -224,6 +274,7 @@ struct GameView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("\(event.kind == .goal ? "GOAL" : "PENALTY")  /  \(team(event.side).code)")
                             .font(.caption2.weight(.black)).tracking(0.8)
+                            .accessibilityLabel("\(event.kind == .goal ? "Goal" : "Penalty"), \(team(event.side).spokenName)")
                         Text(event.player).font(.subheadline.weight(.bold))
                         Text(event.detail).font(.caption).foregroundStyle(.white.opacity(0.75))
                         if !event.assists.isEmpty {
@@ -231,15 +282,18 @@ struct GameView: View {
                                 .font(.caption).foregroundStyle(.white.opacity(0.75))
                         }
                     }
-                    Spacer(minLength: 4)
+                    if !typeSize.isAccessibilitySize { Spacer(minLength: 4) }
                     Text(Replay.periodClock(at: event.seconds))
                         .font(.caption2.monospacedDigit().weight(.bold)).foregroundStyle(.white.opacity(0.75))
+                        .accessibilityLabel(Replay.spokenPosition(at: event.seconds))
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(12)
                 .background(panel)
                 .overlay(alignment: .leading) {
                     Rectangle().fill(event.kind == .goal ? league.lightColor : .orange).frame(width: 2)
                 }
+                .accessibilityElement(children: .combine)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -247,7 +301,7 @@ struct GameView: View {
 
     private var boxScore: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("FINAL BOX SCORE").font(.headline(23)).accessibilityAddTraits(.isHeader)
+            Text("FINAL BOX SCORE").displayFont(23, relativeTo: .title3).accessibilityAddTraits(.isHeader)
             if Replay.showsFinalBoxScore(at: seconds, revealed: revealedFinalBoxScore) {
                 Text("Full-game totals").font(.caption).foregroundStyle(.white.opacity(0.75))
                 PeriodTable(game: replay.game, teams: teams, includeShots: replay.enrichment != nil) { side in
@@ -281,12 +335,11 @@ struct GameView: View {
     private var rosters: some View {
         VStack(alignment: .leading, spacing: 14) {
             if let enrichment = replay.enrichment {
-                Picker("Roster team", selection: $rosterSide) {
-                    ForEach(Side.allCases, id: \.self) { side in
-                        Text(team(side).name).tag(side)
-                    }
+                if typeSize.isAccessibilitySize {
+                    rosterPicker.pickerStyle(.menu)
+                } else {
+                    rosterPicker.pickerStyle(.segmented)
                 }
-                .pickerStyle(.segmented)
                 if let players = enrichment.rosters[rosterSide.rawValue], !players.isEmpty {
                     let teamName = team(rosterSide).name
                     ForEach(players) { player in
@@ -295,14 +348,15 @@ struct GameView: View {
                         } label: {
                             HStack(spacing: 12) {
                                 Text("#\(player.number)").font(.caption.monospacedDigit().bold())
-                                    .foregroundStyle(league.lightColor).frame(width: 38)
+                                    .foregroundStyle(league.lightColor).fixedSize()
+                                    .accessibilityLabel("Number \(player.number)")
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(player.name).font(.subheadline.bold())
                                     Text("\(player.position) · \(player.year)")
                                         .font(.caption).foregroundStyle(.white.opacity(0.75))
                                 }
                                 Spacer()
-                                Image(systemName: "chevron.right").font(.caption)
+                                Image(systemName: "chevron.right").font(.caption).accessibilityHidden(true)
                             }
                             .padding(12).background(panel)
                         }
@@ -314,6 +368,14 @@ struct GameView: View {
                 }
             } else {
                 Text("Rosters unavailable.").foregroundStyle(.white.opacity(0.75))
+            }
+        }
+    }
+
+    private var rosterPicker: some View {
+        Picker("Roster team", selection: $rosterSide) {
+            ForEach(Side.allCases, id: \.self) { side in
+                Text(team(side).name).tag(side)
             }
         }
     }

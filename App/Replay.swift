@@ -156,6 +156,25 @@ struct Game: Decodable, Identifiable {
         return (0..<count).map { $0 < 3 ? "P\($0 + 1)" : $0 == 3 ? "OT" : "OT\($0 - 2)" }
     }
 
+    var spokenStatus: String {
+        switch statusLabel {
+        case "Final / OT": "Final after overtime"
+        case "Final / SO": "Final after shootout"
+        default: statusLabel
+        }
+    }
+
+    static func spokenPeriod(_ index: Int) -> String {
+        index < 3 ? "Period \(index + 1)" : index == 3 ? "Overtime" : "Overtime \(index - 2)"
+    }
+
+    func accessibilityMatchup(away awayName: String, home homeName: String) -> String {
+        if isReplayable { return "\(awayName) at \(homeName), replay" }
+        let awayResult = away.score.map { "\(awayName) \($0)" } ?? awayName
+        let homeResult = home.score.map { "\(homeName) \($0)" } ?? homeName
+        return "\(awayResult) at \(homeResult), \(spokenStatus)"
+    }
+
     var isReplayable: Bool {
         id == Self.replayID && league.slug == .ncaa && status == "FT"
             && start.hasPrefix(ScoreDay.replay.rawValue)
@@ -266,5 +285,36 @@ struct Replay {
 
     static func periodClock(at seconds: Double) -> String {
         "P\(period(at: seconds)) · \(remainingClock(at: seconds))"
+    }
+
+    static func positionByMinute(from seconds: Double, forward: Bool) -> Double {
+        min(Double(Game.duration), max(0, seconds + (forward ? 60 : -60)))
+    }
+
+    static func spokenPosition(at seconds: Double) -> String {
+        guard seconds < Double(Game.duration) else { return "End of replay" }
+        let remaining = Game.periodLength - Int(seconds) % Game.periodLength
+        let minutes = remaining / 60
+        let remainder = remaining % 60
+        let parts = [minutes == 0 ? nil : "\(minutes) \(minutes == 1 ? "minute" : "minutes")",
+                     remainder == 0 ? nil : "\(remainder) \(remainder == 1 ? "second" : "seconds")"]
+        return "Period \(period(at: seconds)), \(parts.compactMap { $0 }.joined(separator: " ")) remaining"
+    }
+
+    struct PlaybackScore: Equatable {
+        let away: Int
+        let home: Int
+        let finished: Bool
+
+        func announcement(after previous: Self, away awayName: String, home homeName: String) -> String? {
+            if finished && !previous.finished { return "Final. \(awayName) \(away), \(homeName) \(home)." }
+            guard away != previous.away || home != previous.home else { return nil }
+            return "\(awayName) \(away), \(homeName) \(home)."
+        }
+    }
+
+    func playbackScore(at seconds: Double) -> PlaybackScore {
+        PlaybackScore(away: score(.away, at: seconds), home: score(.home, at: seconds),
+                      finished: seconds >= Double(Game.duration))
     }
 }
