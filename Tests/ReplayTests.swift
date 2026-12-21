@@ -4,12 +4,33 @@ import Foundation
 struct ReplayTests {
     static func main() throws {
         let decoder = JSONDecoder()
-        let game = try decoder.decode(Game.self, from: fixture("sportapi-score"))
+        let replayDay = try decoder.decode(ScoreSchedule.self, from: fixture("sportapi-score"))
+        let day = try decoder.decode(ScoreSchedule.self, from: fixture("sportapi-dec5"))
+        let brands = try decoder.decode([TeamBrand].self, from: fixture("teams"))
+        let game = replayDay.games(for: .replay)[0]
         let enrichment = try decoder.decode(Enrichment.self, from: fixture("demo-enrichment"))
         let replay = Replay(game: game, enrichment: enrichment, source: .offline)
         let periodOnly = Replay(game: game, enrichment: nil, source: .offline)
 
         precondition(game.isReplayable)
+        let saturday = day.games(for: .saturday)
+        precondition(saturday.count == 23 && Set(saturday.map(\.id)).count == 23)
+        precondition(saturday.filter { $0.league.slug == .pwhl }.count == 3)
+        precondition(saturday.filter { $0.league.slug == .ncaa }.count == 20)
+        precondition(day.games(for: .replay).isEmpty)
+        precondition(saturday.contains { $0.start.hasPrefix("2026-12-06") })
+        let tied = saturday.first { $0.id == 8237 }
+        precondition(tied?.statusLabel == "Final / OT" && tied?.periodLabels == ["P1", "P2", "P3", "OT"])
+        precondition(tied?.home.score == 1 && tied?.away.score == 1)
+        let brandIDs = Set(brands.map(\.id))
+        precondition(brandIDs.count == 46 && brandIDs.count == brands.count)
+        precondition((saturday + [game]).allSatisfy {
+            brandIDs.contains($0.away.id) && brandIDs.contains($0.home.id)
+        })
+        for team in brands {
+            let path = "App/TeamLogos.xcassets/\(team.logoAsset).imageset/Contents.json"
+            precondition(FileManager.default.fileExists(atPath: path))
+        }
         precondition(replay.usesOfficialGoalTimes)
         precondition(replay.events.filter { $0.kind == .goal }.count == 8)
         precondition(replay.events.filter { $0.kind == .penalty }.count == 8)
@@ -37,7 +58,7 @@ struct ReplayTests {
         precondition(enrichment.rosters["away"]?.count == 22)
         precondition(enrichment.stats["home"]?.shots == 25)
         precondition(enrichment.stats["away"]?.goalies.first?.saves == 22)
-        print("Replay tests passed (official event times, period-only fallback, rosters and stats).")
+        print("Replay and schedule tests passed (23 scores, 46 team marks, overtime, official events and period fallback).")
     }
 
     static func fixture(_ name: String) throws -> Data {
