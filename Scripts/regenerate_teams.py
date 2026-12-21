@@ -13,6 +13,19 @@ DATA = ROOT / "Data"
 ASSETS = ROOT / "App" / "TeamLogos.xcassets"
 NCAA = "https://www.ncaa.com/sites/default/files/images/logos/schools/bgl/"
 PWHL = "https://res.cloudinary.com/pwhl-low/image/upload/c_limit,w_384,f_png/"
+SDHL_LOGOS = "https://sportality.cdn.s8y.se/team-logos/"
+SDHL = (
+    (100001, "Brynäs IF", "BIF", "171717", "E30613", "bif1_bif"),
+    (100002, "Djurgårdens IF", "DIF", "003B71", "FECB00", "dif1_dif"),
+    (100003, "Frölunda HC", "FHC", "00643C", "CE2028", "fhc1_fhc"),
+    (100004, "Färjestad BK", "FBK", "00594C", "A69968", "fbk1_fbk"),
+    (100005, "HV 71", "HV71", "003C71", "FFD100", "hv711_hv71"),
+    (100006, "Linköping HC", "LHC", "005CA9", "D71920", "lhc1_lhc"),
+    (100007, "Luleå HF", "LHF", "D71920", "F8D648", "lhf1_lhf"),
+    (100008, "MoDo Hockey", "MODO", "D71920", "008853", "modo1_modo"),
+    (100009, "SDE HF", "SDE", "151515", "F6CB00", "sde1_sde"),
+    (100010, "Skellefteå AIK", "SAIK", "151515", "F8C800", "saik1_saik"),
+)
 
 SCHOOLS = """\
 99|Mercyhurst|AHA|00563F|233E99|mercyhurst
@@ -80,6 +93,8 @@ def install(logo):
             raise ValueError(f"Expected a PNG with an alpha channel from {url}")
     if kind == "svg" and fromstring(contents).tag != "{http://www.w3.org/2000/svg}svg":
         raise ValueError(f"Expected SVG from {url}")
+    if url.startswith(SDHL_LOGOS):
+        contents = b"\n".join(line.rstrip() for line in contents.splitlines()) + b"\n"
     folder = ASSETS / f"team-{team_id}.imageset"
     folder.mkdir(exist_ok=True)
     filename = f"mark.{kind}"
@@ -92,7 +107,7 @@ def install(logo):
 
 def main():
     teams = {}
-    for fixture in ("sportapi-dec5.json", "sportapi-score.json"):
+    for fixture in ("sportapi-dec5.json", "sportapi-score.json", "sdhl-demo.json"):
         for game in json.loads((DATA / fixture).read_text())["data"]:
             for side in ("away", "home"):
                 team = game[side]
@@ -106,6 +121,8 @@ def main():
     for row in PROS.splitlines():
         team_id, short, primary, secondary, asset = row.split("|")
         marks[int(team_id)] = (short, None, primary, secondary, "png", PWHL + asset)
+    for team_id, short, _, primary, secondary, slug in SDHL:
+        marks[team_id] = (short, None, primary, secondary, "svg", SDHL_LOGOS + slug + ".svg")
     if teams.keys() != marks.keys():
         raise ValueError(f"Team catalog and schedule disagree: {sorted(teams.keys() ^ marks.keys())}")
 
