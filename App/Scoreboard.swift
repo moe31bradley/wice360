@@ -66,18 +66,20 @@ struct TeamDisplay {
 struct TeamMark: View {
     let team: TeamDisplay
     let size: CGFloat
+    var onDarkBackground = false
 
     var body: some View {
-        ZStack {
-            Color.white
+        Group {
             if let brand = team.brand {
                 Image(brand.logoAsset)
                     .resizable().scaledToFit()
                     .padding(size * 0.09)
+                    .shadow(color: onDarkBackground ? .white.opacity(0.65) : .clear,
+                            radius: size * 0.025)
             } else {
                 Text(team.code)
                     .font(.headline(size * 0.27))
-                    .foregroundStyle(ink)
+                    .foregroundStyle(onDarkBackground ? .white : ink)
             }
         }
         .frame(width: size, height: size)
@@ -390,7 +392,7 @@ struct GameHero: View {
     private func teamPanel(_ side: Side) -> some View {
         let team = TeamDisplay(team: game[side], brand: teams[game[side].id])
         return VStack(spacing: 5) {
-            TeamMark(team: team, size: 65)
+            TeamMark(team: team, size: 65, onDarkBackground: true)
             Text(scores(side).map(String.init) ?? "–")
                 .font(.headline(53)).monospacedDigit()
             Text(team.name.uppercased()).font(.headline(20))
@@ -434,7 +436,7 @@ struct PeriodTable: View {
                 GridRow {
                     let team = TeamDisplay(team: game[side], brand: teams[game[side].id])
                     HStack(spacing: 6) {
-                        TeamMark(team: team, size: 24)
+                        TeamMark(team: team, size: 24, onDarkBackground: true)
                         Text(team.code)
                     }
                     ForEach(game.periodLabels.indices, id: \.self) { index in

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Download official demo logos and generate the team catalog from the score snapshots."""
+"""Download official transparent demo marks and generate the team catalog."""
 
 from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 from urllib.request import urlopen
+from xml.etree.ElementTree import fromstring
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -72,9 +73,12 @@ def install(logo):
     team_id, kind, url = logo
     with urlopen(url, timeout=20) as response:
         contents = response.read()
-    if kind == "png" and not contents.startswith(b"\x89PNG\r\n\x1a\n"):
-        raise ValueError(f"Expected PNG from {url}")
-    if kind == "svg" and b"<svg" not in contents[:1000]:
+    if kind == "png":
+        if not contents.startswith(b"\x89PNG\r\n\x1a\n") or len(contents) < 33:
+            raise ValueError(f"Expected PNG from {url}")
+        if contents[25] not in (4, 6):
+            raise ValueError(f"Expected a PNG with an alpha channel from {url}")
+    if kind == "svg" and fromstring(contents).tag != "{http://www.w3.org/2000/svg}svg":
         raise ValueError(f"Expected SVG from {url}")
     folder = ASSETS / f"team-{team_id}.imageset"
     folder.mkdir(exist_ok=True)
