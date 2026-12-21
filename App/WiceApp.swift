@@ -109,6 +109,14 @@ struct GameView: View {
     private var controls: some View {
         VStack(spacing: 8) {
             HStack {
+                Text("\(team(.away).code) \(replay.score(.away, at: seconds)) – \(replay.score(.home, at: seconds)) \(team(.home).code)")
+                Spacer(minLength: 8)
+                Text(finished ? "Final" : Replay.periodClock(at: seconds))
+                    .foregroundStyle(.white.opacity(0.75))
+            }
+            .font(.subheadline.weight(.bold).monospacedDigit())
+            .accessibilityElement(children: .combine)
+            HStack {
                 Button {
                     if finished { rewind() }
                     playing.toggle()
