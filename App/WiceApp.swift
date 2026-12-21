@@ -155,11 +155,36 @@ struct GameView: View {
                 }
                 .pickerStyle(.menu)
             }
-            Slider(value: $seconds, in: 0...Double(Game.duration), onEditingChanged: { editing in
-                if editing { playing = false } else { savedSeconds = seconds }
-            })
-            .accessibilityLabel("Replay position")
+            replaySlider
         }
+    }
+
+    private var replaySlider: some View {
+        let duration = Double(Game.duration)
+        let position = Binding(get: { seconds }, set: { position in
+            playing = false
+            seconds = position
+            savedSeconds = position
+        })
+        let slider = Slider(value: position, in: 0...duration)
+            .accessibilityLabel("Replay position")
+        return slider
+            .overlay {
+                GeometryReader { geometry in
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .accessibilityHidden(true)
+                        .gesture(DragGesture(minimumDistance: 0)
+                            .onChanged { drag in
+                                playing = false
+                                let thumbInset = 16.0
+                                let trackWidth = max(1, geometry.size.width - 2 * thumbInset)
+                                let progress = (drag.location.x - thumbInset) / trackWidth
+                                seconds = duration * max(0, min(1, progress))
+                            }
+                            .onEnded { _ in savedSeconds = seconds })
+                }
+            }
     }
 
     private func rewind() {

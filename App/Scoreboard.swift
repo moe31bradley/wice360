@@ -259,6 +259,7 @@ struct ScoresView: View {
                     .padding(.horizontal, 11).padding(.vertical, 7)
                     .frame(minWidth: fillsWidth ? 0 : 104, maxWidth: fillsWidth ? .infinity : 104)
                     .overlay(alignment: .trailing) { Rectangle().fill(rule).frame(width: 1) }
+                    .contentShape(Rectangle())
                 }
             }
         }
