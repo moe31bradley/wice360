@@ -73,7 +73,9 @@ struct GameView: View {
                     let after = replay.playbackScore(at: seconds)
                     if let message = after.announcement(after: before, away: team(.away).spokenName,
                                                        home: team(.home).spokenName) {
-                        AccessibilityNotification.Announcement(message).post()
+                        var announcement = AttributedString(message)
+                        announcement.accessibilitySpeechAnnouncementPriority = .low
+                        AccessibilityNotification.Announcement(announcement).post()
                     }
                 }
                 previous = now
