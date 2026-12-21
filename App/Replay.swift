@@ -6,10 +6,24 @@ enum Side: String, Codable, CaseIterable {
 
 enum League: String, Decodable, CaseIterable {
     case pwhl
+    case sdhl
     case ncaa = "ncaa-women"
 
-    var shortName: String { self == .pwhl ? "PWHL" : "NCAA DI" }
-    var name: String { self == .pwhl ? "Professional Women’s Hockey League" : "NCAA Division I Women’s Hockey" }
+    var shortName: String {
+        switch self {
+        case .pwhl: "PWHL"
+        case .sdhl: "SDHL"
+        case .ncaa: "NCAA DI"
+        }
+    }
+
+    var name: String {
+        switch self {
+        case .pwhl: "Professional Women’s Hockey League"
+        case .sdhl: "Swedish Women’s Hockey League"
+        case .ncaa: "NCAA Division I Women’s Hockey"
+        }
+    }
 }
 
 enum ScoreDay: String, CaseIterable {
@@ -47,6 +61,22 @@ struct ScoreSchedule: Decodable {
     }
 }
 
+struct SDHLSnapshot: Decodable {
+    let date: String
+    let sourceURL: URL
+    let data: [Game]
+
+    var dateLabel: String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
+        formatter.dateFormat = "yyyy-MM-dd"
+        guard let gameDay = formatter.date(from: date) else { return date }
+        formatter.dateFormat = "EEEE, MMMM d, yyyy"
+        return formatter.string(from: gameDay)
+    }
+}
+
 struct Game: Decodable, Identifiable {
     static let replayID = 8246
     static let periodLength = 1200
@@ -60,6 +90,7 @@ struct Game: Decodable, Identifiable {
         let score: Int?
         let periods: [Int]?
         let shootout: Int?
+        let demoShots: Int?
     }
 
     struct Competition: Decodable {
@@ -73,6 +104,7 @@ struct Game: Decodable, Identifiable {
     let status: String
     let home: Team
     let away: Team
+    let demoBoxScoreURL: URL?
 
     subscript(side: Side) -> Team { side == .home ? home : away }
 

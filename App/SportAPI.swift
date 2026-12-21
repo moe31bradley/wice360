@@ -3,10 +3,13 @@ import OSLog
 
 struct SportAPI {
     struct Scores {
-        let games: [Game]
+        let sportAPIGames: [Game]
         let source: ScoreSource
         let teams: [Int: TeamBrand]
         let replayEnrichment: Enrichment?
+        let sdhl: SDHLSnapshot?
+
+        var games: [Game] { sportAPIGames + (sdhl?.data ?? []) }
     }
 
     enum LoadError: LocalizedError {
@@ -47,16 +50,18 @@ struct SportAPI {
         let catalog: [TeamBrand] = decodeResource("teams") ?? []
         let teams = Dictionary(uniqueKeysWithValues: catalog.map { ($0.id, $0) })
         let enrichment: Enrichment? = day == .replay ? decodeResource("demo-enrichment") : nil
+        let sdhl: SDHLSnapshot? = day == .saturday ? decodeResource("sdhl-demo") : nil
         let cacheKey = "sportapi-schedule-\(day.rawValue)-v1"
         guard let key else {
             guard let snapshot: ScoreSchedule = decodeResource(day.storageName),
                   !snapshot.games(for: day).isEmpty else {
                 throw LoadError.noScore
             }
-            return Scores(games: snapshot.games(for: day), source: .offline, teams: teams, replayEnrichment: enrichment)
+            return Scores(sportAPIGames: snapshot.games(for: day), source: .offline, teams: teams,
+                          replayEnrichment: enrichment, sdhl: sdhl)
         }
         if !refresh, let data = store.data(forKey: cacheKey), let games = try? games(in: data, day: day) {
-            return Scores(games: games, source: .cache, teams: teams, replayEnrichment: enrichment)
+            return Scores(sportAPIGames: games, source: .cache, teams: teams, replayEnrichment: enrichment, sdhl: sdhl)
         }
         var components = URLComponents(string: "https://sportapi.ai/api/hockey/games/date/\(day.rawValue)")!
         components.queryItems = [.init(name: "league", value: day.leagues),
@@ -72,7 +77,7 @@ struct SportAPI {
         let games = try games(in: data, day: day)
         Self.log.info("Loaded \(games.count, privacy: .public) games for \(day.rawValue, privacy: .public)")
         store.set(data, forKey: cacheKey)
-        return Scores(games: games, source: .api, teams: teams, replayEnrichment: enrichment)
+        return Scores(sportAPIGames: games, source: .api, teams: teams, replayEnrichment: enrichment, sdhl: sdhl)
     }
 
     private func games(in data: Data, day: ScoreDay) throws -> [Game] {

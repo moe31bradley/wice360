@@ -21,8 +21,21 @@ extension Font {
 }
 
 extension League {
-    var brandColor: Color { Color(rgb: self == .pwhl ? "33058D" : "0071BC") }
-    var lightColor: Color { Color(rgb: self == .pwhl ? "C6AAFF" : "8BD4FF") }
+    var brandColor: Color {
+        switch self {
+        case .pwhl: Color(rgb: "33058D")
+        case .sdhl: Color(rgb: "3200D0")
+        case .ncaa: Color(rgb: "0071BC")
+        }
+    }
+
+    var lightColor: Color {
+        switch self {
+        case .pwhl: Color(rgb: "C6AAFF")
+        case .sdhl: Color(rgb: "C8BFFF")
+        case .ncaa: Color(rgb: "8BD4FF")
+        }
+    }
 }
 
 struct LeaguePattern: View {
@@ -33,12 +46,19 @@ struct LeaguePattern: View {
             let x = size.width
             let y = size.height
             var lines = Path()
-            if league == .pwhl {
+            switch league {
+            case .pwhl:
                 for offset in stride(from: -40.0, through: 128.0, by: 17.0) {
                     lines.move(to: CGPoint(x: x - offset, y: 0))
                     lines.addLine(to: CGPoint(x: x - offset - y * 0.65, y: y))
                 }
-            } else {
+            case .sdhl:
+                for offset in stride(from: 0.0, through: 132.0, by: 22.0) {
+                    lines.move(to: CGPoint(x: x - offset, y: 0))
+                    lines.addLine(to: CGPoint(x: x - offset - 24, y: y * 0.5))
+                    lines.addLine(to: CGPoint(x: x - offset, y: y))
+                }
+            case .ncaa:
                 let center = CGPoint(x: x * 0.87, y: y * 0.64)
                 for radius in [31.0, 57.0, 83.0] {
                     lines.addEllipse(in: CGRect(x: center.x - radius, y: center.y - radius,
@@ -105,14 +125,17 @@ struct ScoresView: View {
                     }
                     if let snapshot = scores[day] {
                         if day == .saturday {
-                            switchBar([nil] + League.allCases.map(Optional.some), selection: filter,
+                            let leagues = League.allCases.filter { $0 != .sdhl || snapshot.sdhl != nil }
+                            switchBar([nil] + leagues.map(Optional.some), selection: filter,
                                       title: { $0?.shortName ?? "ALL" }) { filter = $0 }
                             ticker(snapshot)
                         }
                         groups(snapshot)
-                        Text("Scores: \(snapshot.source.rawValue)")
-                            .font(.caption).foregroundStyle(ink.opacity(0.65))
-                            .frame(maxWidth: .infinity, alignment: .leading).padding(16)
+                        if filter != .sdhl {
+                            Text("Scores: \(snapshot.source.rawValue)")
+                                .font(.caption).foregroundStyle(ink.opacity(0.65))
+                                .frame(maxWidth: .infinity, alignment: .leading).padding(16)
+                        }
                     } else if errors[day] == nil {
                         ProgressView("Loading scores").padding(36)
                     }
@@ -142,7 +165,8 @@ struct ScoresView: View {
     }
 
     private var masthead: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        let sdhl = filter == .sdhl ? scores[day]?.sdhl : nil
+        return VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text("WICE360")
                     .font(.headline(25)).tracking(-0.8)
@@ -152,9 +176,9 @@ struct ScoresView: View {
                     .font(.system(.caption2, design: .monospaced).bold()).tracking(1.1)
             }
             Rectangle().fill(.white.opacity(0.22)).frame(height: 1)
-            Text(day.title.uppercased())
+            Text(sdhl == nil ? day.title.uppercased() : "SDHL SCORES")
                 .font(.headline(41)).accessibilityAddTraits(.isHeader)
-            Text(day.fullDate.uppercased())
+            Text((sdhl?.dateLabel ?? day.fullDate).uppercased())
                 .font(.system(.caption2, design: .monospaced).bold()).tracking(0.9)
         }
         .padding(16)
@@ -193,9 +217,10 @@ struct ScoresView: View {
     }
 
     private func ticker(_ snapshot: SportAPI.Scores) -> some View {
-        ScrollView(.horizontal) {
+        let games = filter == .sdhl ? snapshot.sdhl?.data ?? [] : snapshot.sportAPIGames
+        return ScrollView(.horizontal) {
             HStack(spacing: 0) {
-                ForEach(snapshot.games.filter { filter == nil || $0.league.slug == filter }
+                ForEach(games.filter { filter == nil || $0.league.slug == filter }
                     .sorted { ($0.league.slug == .pwhl ? 0 : 1, $0.start, $0.id)
                         < ($1.league.slug == .pwhl ? 0 : 1, $1.start, $1.id) }) { game in
                     gameLink(game, snapshot: snapshot) {
@@ -235,7 +260,13 @@ struct ScoresView: View {
                 let games = snapshot.games.filter { $0.league.slug == league }
                 if !games.isEmpty {
                     HStack(spacing: 8) {
-                        Text(league.shortName).font(.headline(19))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(league.shortName).font(.headline(19))
+                            if league == .sdhl, let demo = snapshot.sdhl {
+                                Text("DEMO · \(demo.dateLabel.uppercased())")
+                                    .font(.system(.caption2, design: .monospaced).bold())
+                            }
+                        }
                         Spacer()
                         Text("\(games.count) \(games.count == 1 ? "GAME" : "GAMES")")
                             .font(.system(.caption2, design: .monospaced).bold())
@@ -251,6 +282,11 @@ struct ScoresView: View {
                     .accessibilityAddTraits(.isHeader)
                     ForEach(games) { game in
                         gameLink(game, snapshot: snapshot) { scoreRow(game, teams: snapshot.teams) }
+                    }
+                    if league == .sdhl, let demo = snapshot.sdhl {
+                        Link("Demo scores: Svenska Ishockeyförbundet", destination: demo.sourceURL)
+                            .font(.caption).foregroundStyle(ink)
+                            .frame(maxWidth: .infinity, alignment: .leading).padding(16)
                     }
                 }
             }
@@ -300,7 +336,8 @@ struct ScoresView: View {
                 GameView(replay: Replay(game: game, enrichment: snapshot.replayEnrichment, source: snapshot.source),
                          teams: snapshot.teams, day: day)
             } else {
-                FinalGameView(game: game, teams: snapshot.teams, day: day, source: snapshot.source)
+                FinalGameView(game: game, teams: snapshot.teams, day: day, source: snapshot.source,
+                              sdhl: game.league.slug == .sdhl ? snapshot.sdhl : nil)
             }
         } label: {
             label()
@@ -347,6 +384,7 @@ struct GameHero: View {
     let day: ScoreDay
     let status: String
     let clock: String?
+    var demoDate: String? = nil
     let scores: (Side) -> Int?
 
     private var league: League { game.league.slug }
@@ -361,7 +399,7 @@ struct GameHero: View {
                     .padding(.horizontal, 7).padding(.vertical, 4)
                     .background(clock != nil || status == "Live" ? liveRed : league.brandColor)
             }
-            Text(day.fullDate.uppercased())
+            Text((demoDate ?? day.fullDate).uppercased())
                 .font(.system(.caption2, design: .monospaced).bold()).tracking(0.7)
             HStack(spacing: 0) {
                 teamPanel(.away)
@@ -458,16 +496,23 @@ struct FinalGameView: View {
     let teams: [Int: TeamBrand]
     let day: ScoreDay
     let source: ScoreSource
+    let sdhl: SDHLSnapshot?
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 GameTopLine(league: game.league.slug)
-                GameHero(game: game, teams: teams, day: day, status: game.statusLabel, clock: nil) { game[$0].score }
+                GameHero(game: game, teams: teams, day: day, status: game.statusLabel,
+                         clock: nil, demoDate: sdhl?.dateLabel) { game[$0].score }
                 VStack(alignment: .leading, spacing: 14) {
                     Text("SCORING BY PERIOD").font(.headline(23)).accessibilityAddTraits(.isHeader)
-                    PeriodTable(game: game, teams: teams)
-                    Text("Scores: \(source.rawValue)").font(.caption).foregroundStyle(.white.opacity(0.7))
+                    PeriodTable(game: game, teams: teams, includeShots: game.home.demoShots != nil) { game[$0].demoShots }
+                    if let sdhl {
+                        Link("Demo box score: Svenska Ishockeyförbundet", destination: game.demoBoxScoreURL ?? sdhl.sourceURL)
+                            .font(.caption).foregroundStyle(game.league.slug.lightColor)
+                    } else {
+                        Text("Scores: \(source.rawValue)").font(.caption).foregroundStyle(.white.opacity(0.7))
+                    }
                 }
                 .padding(16).frame(maxWidth: .infinity, alignment: .leading)
                 .background(panel)

@@ -1,0 +1,196 @@
+{
+  "date": "2026-12-06",
+  "sourceURL": "https://stats.swehockey.se/ScheduleAndResults/Schedule/20960",
+  "data": [
+    {
+      "id": 1110758,
+      "start": "2026-12-06T12:00:00+01:00",
+      "league": {
+        "slug": "sdhl"
+      },
+      "venue": "Stora Mossen",
+      "status": "AP",
+      "demoBoxScoreURL": "https://stats.swehockey.se/Game/Events/1110758",
+      "home": {
+        "id": 100002,
+        "name": "Djurgårdens IF",
+        "abbreviation": "DIF",
+        "slug": "dif1_dif",
+        "score": 2,
+        "periods": [
+          0,
+          0,
+          2,
+          0
+        ],
+        "shootout": 0,
+        "demoShots": 15
+      },
+      "away": {
+        "id": 100007,
+        "name": "Luleå HF",
+        "abbreviation": "LHF",
+        "slug": "lhf1_lhf",
+        "score": 3,
+        "periods": [
+          1,
+          0,
+          1,
+          0
+        ],
+        "shootout": 1,
+        "demoShots": 34
+      }
+    },
+    {
+      "id": 1110755,
+      "start": "2026-12-06T13:00:00+01:00",
+      "league": {
+        "slug": "sdhl"
+      },
+      "venue": "Husqvarna Garden",
+      "status": "AOT",
+      "demoBoxScoreURL": "https://stats.swehockey.se/Game/Events/1110755",
+      "home": {
+        "id": 100005,
+        "name": "HV 71",
+        "abbreviation": "HV71",
+        "slug": "hv711_hv71",
+        "score": 1,
+        "periods": [
+          1,
+          0,
+          0,
+          0
+        ],
+        "demoShots": 20
+      },
+      "away": {
+        "id": 100008,
+        "name": "MoDo Hockey",
+        "abbreviation": "MODO",
+        "slug": "modo1_modo",
+        "score": 2,
+        "periods": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "demoShots": 32
+      }
+    },
+    {
+      "id": 1110756,
+      "start": "2026-12-06T13:00:00+01:00",
+      "league": {
+        "slug": "sdhl"
+      },
+      "venue": "Löfbergs Arena",
+      "status": "FT",
+      "demoBoxScoreURL": "https://stats.swehockey.se/Game/Events/1110756",
+      "home": {
+        "id": 100004,
+        "name": "Färjestad BK",
+        "abbreviation": "FBK",
+        "slug": "fbk1_fbk",
+        "score": 2,
+        "periods": [
+          0,
+          1,
+          1
+        ],
+        "demoShots": 23
+      },
+      "away": {
+        "id": 100001,
+        "name": "Brynäs IF",
+        "abbreviation": "BIF",
+        "slug": "bif1_bif",
+        "score": 4,
+        "periods": [
+          2,
+          1,
+          1
+        ],
+        "demoShots": 32
+      }
+    },
+    {
+      "id": 1110757,
+      "start": "2026-12-06T14:00:00+01:00",
+      "league": {
+        "slug": "sdhl"
+      },
+      "venue": "Enebybergs Ishall",
+      "status": "FT",
+      "demoBoxScoreURL": "https://stats.swehockey.se/Game/Events/1110757",
+      "home": {
+        "id": 100009,
+        "name": "SDE HF",
+        "abbreviation": "SDE",
+        "slug": "sde1_sde",
+        "score": 1,
+        "periods": [
+          1,
+          0,
+          0
+        ],
+        "demoShots": 37
+      },
+      "away": {
+        "id": 100010,
+        "name": "Skellefteå AIK",
+        "abbreviation": "SAIK",
+        "slug": "saik1_saik",
+        "score": 4,
+        "periods": [
+          1,
+          1,
+          2
+        ],
+        "demoShots": 31
+      }
+    },
+    {
+      "id": 1110759,
+      "start": "2026-12-06T16:00:00+01:00",
+      "league": {
+        "slug": "sdhl"
+      },
+      "venue": "Stångebro Ishall",
+      "status": "AP",
+      "demoBoxScoreURL": "https://stats.swehockey.se/Game/Events/1110759",
+      "home": {
+        "id": 100006,
+        "name": "Linköping HC",
+        "abbreviation": "LHC",
+        "slug": "lhc1_lhc",
+        "score": 0,
+        "periods": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "shootout": 0,
+        "demoShots": 17
+      },
+      "away": {
+        "id": 100003,
+        "name": "Frölunda HC",
+        "abbreviation": "FHC",
+        "slug": "fhc1_fhc",
+        "score": 1,
+        "periods": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "shootout": 1,
+        "demoShots": 52
+      }
+    }
+  ]
+}
