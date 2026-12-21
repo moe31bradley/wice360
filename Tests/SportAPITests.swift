@@ -11,11 +11,13 @@ struct SportAPITests {
         unsetenv("SPORTAPI_AI_KEY")
         let offline = SportAPI(session: session(OfflineProtocol.self), store: store, bundle: bundle)
         let noKey = try await offline.fetch(.saturday)
-        precondition(noKey.source == .offline && noKey.games.count == 23)
+        precondition(noKey.source == .offline && noKey.sportAPIGames.count == 23)
+        let sdhlIDs = noKey.games.filter { $0.league.slug == .sdhl }.map(\.id)
+        precondition(sdhlIDs.count == 5)
 
         setenv("SPORTAPI_AI_KEY", "test-key", 1)
         let initial = try offline.savedScores(.saturday)
-        precondition(initial.source == .offline && initial.games.count == 23)
+        precondition(initial.source == .offline && initial.sportAPIGames.count == 23)
         do {
             _ = try await offline.fetch(.saturday)
             preconditionFailure("Expected an offline network error")
@@ -27,7 +29,8 @@ struct SportAPITests {
 
         let online = SportAPI(session: session(SaturdayProtocol.self), store: store, bundle: bundle)
         let fetched = try await online.fetch(.saturday)
-        precondition(fetched.source == .api && fetched.games.count == 23)
+        precondition(fetched.source == .api && fetched.sportAPIGames.count == 23)
+        precondition(fetched.games.filter { $0.league.slug == .sdhl }.map(\.id) == sdhlIDs)
         let cached = try offline.savedScores(.saturday)
         precondition(cached.source == .cache && cached.games.map(\.id) == fetched.games.map(\.id))
 

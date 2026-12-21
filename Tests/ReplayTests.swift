@@ -6,6 +6,7 @@ struct ReplayTests {
         let decoder = JSONDecoder()
         let replayDay = try decoder.decode(ScoreSchedule.self, from: fixture("sportapi-score"))
         let day = try decoder.decode(ScoreSchedule.self, from: fixture("sportapi-dec5"))
+        let sdhl = try decoder.decode(SDHLSnapshot.self, from: fixture("sdhl-demo"))
         let brands = try decoder.decode([TeamBrand].self, from: fixture("teams"))
         let game = replayDay.games(for: .replay)[0]
         let enrichment = try decoder.decode(Enrichment.self, from: fixture("demo-enrichment"))
@@ -43,10 +44,28 @@ struct ReplayTests {
         let unscored = try decoder.decode(Game.self, from: JSONSerialization.data(withJSONObject: sample))
         precondition(!unscored.hasLowerScore(.away) && !unscored.hasLowerScore(.home))
         let brandIDs = Set(brands.map(\.id))
-        precondition(brandIDs.count == 46 && brandIDs.count == brands.count)
-        precondition((saturday + [game]).allSatisfy {
+        precondition(brands.filter { $0.league != .sdhl }.count == 46 && brandIDs.count == brands.count)
+        precondition(brands.filter { $0.league == .sdhl }.count == 10)
+        precondition((saturday + [game] + sdhl.data).allSatisfy {
             brandIDs.contains($0.away.id) && brandIDs.contains($0.home.id)
         })
+        precondition(sdhl.date == "2026-12-06" && sdhl.dateLabel == "Sunday, December 6, 2026")
+        precondition(sdhl.sourceURL.host == "stats.swehockey.se")
+        precondition(sdhl.data.count == 5 && Set((saturday + sdhl.data).map(\.id)).count == 28)
+        let combined = saturday + sdhl.data
+        let ticker = Game.tickerGames(combined, league: nil)
+        precondition(ticker.count == 28 && ticker.filter { $0.league.slug == .sdhl }.map(\.id) == sdhl.data.map(\.id))
+        precondition(Game.tickerGames(combined, league: .sdhl).map(\.id) == sdhl.data.map(\.id))
+        precondition(sdhl.data.allSatisfy {
+            $0.start.hasPrefix(sdhl.date) && $0.league.slug == .sdhl && !$0.isReplayable &&
+            $0.demoBoxScoreURL?.host == sdhl.sourceURL.host &&
+            $0.home.demoShots != nil && $0.away.demoShots != nil
+        })
+        let shootout = sdhl.data.first { $0.id == 1110758 }
+        precondition(shootout?.statusLabel == "Final / SO" && shootout?.periodLabels == ["P1", "P2", "P3", "OT"])
+        precondition(shootout?.home.score == 2 && shootout?.away.score == 3)
+        precondition(shootout?.away.shootout == 1 && shootout?.away.demoShots == 34)
+        precondition(sdhl.data.filter { $0.statusLabel == "Final / OT" }.count == 1)
         for team in brands {
             let path = "App/TeamLogos.xcassets/\(team.logoAsset).imageset/Contents.json"
             precondition(FileManager.default.fileExists(atPath: path))
@@ -84,7 +103,7 @@ struct ReplayTests {
         precondition(enrichment.rosters["away"]?.count == 22)
         precondition(enrichment.stats["home"]?.shots == 25)
         precondition(enrichment.stats["away"]?.goalies.first?.saves == 22)
-        print("Replay and schedule tests passed (23 scores, 46 team marks, overtime, official events and period fallback).")
+        print("Replay and schedule tests passed (23 SportAPI scores, 5 SDHL scores, 56 team marks, overtime, shootouts, official events and period fallback).")
     }
 
     static func fixture(_ name: String) throws -> Data {

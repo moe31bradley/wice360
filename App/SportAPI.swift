@@ -3,10 +3,13 @@ import OSLog
 
 struct SportAPI {
     struct Scores {
-        let games: [Game]
+        let sportAPIGames: [Game]
         let source: ScoreSource
         let teams: [Int: TeamBrand]
         let replayEnrichment: Enrichment?
+        let sdhl: SDHLSnapshot?
+
+        var games: [Game] { sportAPIGames + (sdhl?.data ?? []) }
     }
 
     enum LoadError: LocalizedError {
@@ -81,7 +84,8 @@ struct SportAPI {
         let catalog: [TeamBrand] = decodeResource("teams") ?? []
         let teams = Dictionary(uniqueKeysWithValues: catalog.map { ($0.id, $0) })
         let enrichment: Enrichment? = day == .replay ? decodeResource("demo-enrichment") : nil
-        return Scores(games: games, source: source, teams: teams, replayEnrichment: enrichment)
+        let sdhl: SDHLSnapshot? = day == .saturday ? decodeResource("sdhl-demo") : nil
+        return Scores(sportAPIGames: games, source: source, teams: teams, replayEnrichment: enrichment, sdhl: sdhl)
     }
 
     private func games(in data: Data, day: ScoreDay) throws -> [Game] {
