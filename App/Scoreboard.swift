@@ -467,6 +467,10 @@ struct FinalGameView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     Text("SCORING BY PERIOD").font(.headline(23)).accessibilityAddTraits(.isHeader)
                     PeriodTable(game: game, teams: teams)
+                    if day == .saturday && game.league.slug == .ncaa {
+                        Text("Box score and player stats are not available for this game.")
+                            .font(.subheadline).foregroundStyle(.white.opacity(0.75))
+                    }
                     Text("Scores: \(source.rawValue)").font(.caption).foregroundStyle(.white.opacity(0.7))
                 }
                 .padding(16).frame(maxWidth: .infinity, alignment: .leading)
