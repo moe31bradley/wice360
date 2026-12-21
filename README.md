@@ -12,7 +12,7 @@ A native iPhone score centre for women’s hockey. The Saturday, December 5, 202
 
 For a private, local **Debug** build, duplicate `Config/Secrets.example.xcconfig` as `Config/Secrets.xcconfig` and set `SPORTAPI_AI_KEY` to your key. The file is Git-ignored. Alternatively, pass the key as the app's `SPORTAPI_AI_KEY` process environment variable (for example via Xcode’s local Run configuration or the simulator's `SIMCTL_CHILD_SPORTAPI_AI_KEY` environment). Prefer the process environment if you don't want the key written into a local build. Do not distribute a Debug build containing a key. Release uses offline mode; for distribution, a Cloudflare Worker should keep the key server-side.
 
-The app requests one SportAPI.ai schedule per selected date, in Eastern Time, so late Saturday games are not lost at midnight UTC. It caches successful responses on-device by date; pull down on **Scores** to explicitly refresh. Opening games and playing the replay make no additional requests. The scores screen indicates **SportAPI.ai**, **SportAPI.ai · cached**, or **Offline SportAPI.ai snapshot**. Request paths, HTTP statuses, and game counts are logged without the key. If a configured request fails, the screen shows an error rather than silently using the bundle.
+The app requests one SportAPI.ai schedule per selected date, in Eastern Time, so late Saturday games are not lost at midnight UTC. It caches successful responses on-device by date; pull down on **Scores** to explicitly refresh. Opening games and playing the replay make no additional requests. The scores screen indicates **SportAPI.ai**, **SportAPI.ai · cached**, or **Offline SportAPI.ai snapshot**. Bundled scores are available while the first request is in flight; if a request fails, the app keeps the cached or bundled slate visible and shows an error with a retry. Request paths, HTTP statuses, and game counts are logged without the key. Backgrounding pauses the replay; reopening the game after relaunch restores its paused position.
 
 ## Data sources
 
@@ -31,4 +31,6 @@ xcodebuild -project wice360.xcodeproj -scheme wice360 \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=26.5' build
 swiftc App/Replay.swift Tests/ReplayTests.swift -o /tmp/wice360-replay-tests
 /tmp/wice360-replay-tests
+swiftc -D DEBUG App/Replay.swift App/SportAPI.swift Tests/SportAPITests.swift -o /tmp/wice360-sportapi-tests
+/tmp/wice360-sportapi-tests
 ```

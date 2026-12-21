@@ -16,12 +16,20 @@ struct GameView: View {
     let teams: [Int: TeamBrand]
     let day: ScoreDay
     @Environment(\.scenePhase) private var scenePhase
+    @AppStorage private var savedSeconds: Double
     @State private var tab = Tab.feed
     @State private var seconds = 0.0
     @State private var speed = 60
     @State private var playing = false
     @State private var revealedFinalBoxScore = false
     @State private var rosterSide = Side.away
+
+    init(replay: Replay, teams: [Int: TeamBrand], day: ScoreDay) {
+        self.replay = replay
+        self.teams = teams
+        self.day = day
+        _savedSeconds = AppStorage(wrappedValue: 0, "replay-position-\(replay.game.id)")
+    }
 
     private var finished: Bool { seconds >= Double(Game.duration) }
     private var league: League { replay.game.league.slug }
@@ -63,9 +71,10 @@ struct GameView: View {
         .tint(league.lightColor)
         .background(ink.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
-        .onDisappear { playing = false }
+        .onAppear { seconds = savedSeconds }
+        .onDisappear { pauseAndSave() }
         .onChange(of: scenePhase) { _, phase in
-            if phase != .active { playing = false }
+            if phase != .active { pauseAndSave() }
         }
         .task(id: playing && scenePhase == .active) {
             guard playing, scenePhase == .active else { return }
@@ -80,8 +89,13 @@ struct GameView: View {
                     (Double(elapsed.seconds) + Double(elapsed.attoseconds) / 1e18))
                 previous = now
             }
-            if finished { playing = false }
+            if finished { pauseAndSave() }
         }
+    }
+
+    private func pauseAndSave() {
+        playing = false
+        savedSeconds = seconds
     }
 
     private func team(_ side: Side) -> TeamDisplay {
@@ -119,7 +133,7 @@ struct GameView: View {
             HStack {
                 Button {
                     if finished { rewind() }
-                    playing.toggle()
+                    if playing { pauseAndSave() } else { playing = true }
                 } label: {
                     Label(finished ? "Replay" : playing ? "Pause" : "Play",
                           systemImage: finished ? "arrow.counterclockwise" : playing ? "pause.fill" : "play.fill")
@@ -129,7 +143,6 @@ struct GameView: View {
                 }
                 .buttonStyle(.plain)
                 Button {
-                    playing = false
                     rewind()
                 } label: {
                     Image(systemName: "backward.end.fill").frame(width: 44, height: 44).background(panel)
@@ -143,7 +156,7 @@ struct GameView: View {
                 .pickerStyle(.menu)
             }
             Slider(value: $seconds, in: 0...Double(Game.duration), onEditingChanged: { editing in
-                if editing { playing = false }
+                if editing { playing = false } else { savedSeconds = seconds }
             })
             .accessibilityLabel("Replay position")
         }
@@ -152,6 +165,7 @@ struct GameView: View {
     private func rewind() {
         seconds = 0
         revealedFinalBoxScore = false
+        pauseAndSave()
     }
 
     private var timeline: some View {
