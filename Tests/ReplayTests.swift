@@ -41,6 +41,8 @@ struct ReplayTests {
         precondition(firstPenalty.count == 1 && firstPenalty[0].player == "Rosie Klein")
         precondition(Replay.remainingClock(at: firstPenalty[0].seconds) == "19:53")
         precondition(Replay.period(at: 1080) == 1 && Replay.remainingClock(at: 1080) == "02:00")
+        precondition(Replay.periodClock(at: 1080) == "P1 · 02:00")
+        precondition(Replay.periodClock(at: firstPenalty[0].seconds) == "P1 · 19:53")
         precondition(replay.visibleEvents(at: 1080).map(\.player) ==
                      ["Taya MacDonald", "Angelina DiGirolamo", "Rosie Klein"])
         precondition(Replay.period(at: 1200) == 2 && Replay.remainingClock(at: 1200) == "20:00")
