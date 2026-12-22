@@ -292,6 +292,7 @@ struct ScoresView: View {
                                        startPoint: .topLeading, endPoint: .bottomTrailing)
                     }
                     .overlay(alignment: .trailing) { Rectangle().fill(rule).frame(width: 1) }
+                    .contentShape(Rectangle())
                 }
             }
         }
